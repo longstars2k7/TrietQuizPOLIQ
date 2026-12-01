@@ -2587,7 +2587,7 @@
         <div class="essay-flashcard ${ui.essayFlashFlipped ? 'flipped' : ''}" id="essay-flashcard-box" key="${card.id}-${ui.essayFlashFlipped ? 'b' : 'f'}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span class="pill" style="background:${ui.essayFlashFlipped ? 'rgba(217,139,0,0.18)' : 'var(--primary-container)'};color:${ui.essayFlashFlipped ? 'var(--gold-dark)' : 'var(--primary)'};">
-              ${ui.essayFlashFlipped ? 'Đáp án chuẩn 2026' : 'Câu hỏi gợi nhớ'}
+              ${ui.essayFlashFlipped ? 'Đáp án' : 'Câu hỏi gợi nhớ'}
             </span>
             ${isRemembered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);">Đã nhớ</span>` : ''}
           </div>
@@ -3440,7 +3440,7 @@
 
         <!-- Footer -->
         <div class="card" style="text-align:center;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.7.0</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.7.8</div>
           <div style="font-size:12.5px;font-weight:600;">Ứng dụng nội bộ được phát triển bởi:</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--on-surface-muted);">
             <span>Phiên bản Android:</span>
@@ -4592,9 +4592,13 @@
       `, () => {
         document.getElementById('m-reset-cancel').onclick = closeModal;
         document.getElementById('m-reset-ok').onclick = () => {
-          localStorage.removeItem(STORAGE_KEY);
-          store = defaultStore();
-          ui.route = 'home';
+          const fresh = defaultStore();
+          store.progressMap = fresh.progressMap;
+          store.sessions = fresh.sessions;
+          store.gamification = fresh.gamification;
+          store.studyGoal = fresh.studyGoal;
+          store.studyTime = fresh.studyTime;
+          store.essayProgress = fresh.essayProgress;
           ui.essayMode = 'outline';
           ui.essayExpandedId = null;
           ui.essayFlashIdx = 0;
@@ -4604,7 +4608,7 @@
           saveStore();
           closeModal();
           render();
-          showToast('Đã đặt lại toàn bộ về ban đầu');
+          showToast('Đã đặt lại toàn bộ tiến độ ôn tập');
         };
       });
     });
