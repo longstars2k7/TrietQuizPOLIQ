@@ -382,6 +382,19 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${paths[name] || ''}</svg>`;
   }
 
+  function renderAutoNextIconHtml(sec = 5) {
+    const label = `${sec > 0 ? sec : 5}s`;
+    return `
+      <span style="display:inline-flex;align-items:center;gap:3px;font-family:var(--font-mono);font-weight:800;font-size:12px;line-height:1;">
+        <span>${label}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h12"/>
+          <path d="M13 6l6 6-6 6"/>
+        </svg>
+      </span>
+    `;
+  }
+
   function renderExplanationHtml(explanation) {
     const raw = String(explanation || '');
     const match = raw.match(/([\s\S]*?)(?:\nNguồn:\s*|\[Tham khảo POLIQ (?:&|\\u0026)\s*)([\s\S]*?)\]?$/);
@@ -760,7 +773,7 @@
         nextArenaQuestion();
       } else {
         const pill = document.getElementById('btn-arena-autonext');
-        if (pill) pill.textContent = `Tự chuyển: ${cur.autoNextSeconds}s`;
+        if (pill) pill.innerHTML = renderAutoNextIconHtml(cur.autoNextSeconds);
         const nextBtn = document.getElementById('btn-arena-next');
         if (nextBtn) nextBtn.innerHTML = `Tiếp tục (${cur.autoNextSeconds}s) ${svgIcon('arrowRight', 18)}`;
       }
@@ -1622,7 +1635,6 @@
 
     let bodyHtml = '';
     if (q.type === 'multiple_choice') {
-      const optClasses = ['opt-a', 'opt-b', 'opt-c', 'opt-d'];
       const labels = ['A', 'B', 'C', 'D'];
       bodyHtml = `
         <div class="options-grid">
@@ -1631,14 +1643,12 @@
             const corr = idx === q.correctIndex;
             let stateCls = '';
             if (checked) {
-              if (corr) stateCls = 'state-correct';
-              else if (sel) stateCls = 'state-wrong';
-              else stateCls = 'state-dimmed';
-            } else if (sel) {
-              stateCls = 'selected';
+              if (corr) stateCls = 'is-correct';
+              else if (sel) stateCls = 'is-wrong';
+              else stateCls = 'is-dimmed';
             }
             return `
-              <button type="button" class="option-tile ${optClasses[idx] || 'opt-a'} ${stateCls} eq-mc-btn" data-qid="${q.id}" data-idx="${idx}" ${checked ? 'disabled' : ''}>
+              <button type="button" class="option-tile opt-${idx % 4} ${stateCls} eq-mc-btn" data-qid="${q.id}" data-idx="${idx}" ${checked ? 'disabled' : ''}>
                 <span class="option-badge">${labels[idx]}</span>
                 <span class="option-text">${escapeHtml(opt)}</span>
               </button>
@@ -1753,7 +1763,7 @@
     }
 
     return `
-      <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="pill" style="background:var(--primary-container);color:var(--primary);font-size:11.5px;">${escapeHtml(q.typeLabel)}</span>
           ${alreadyPassed ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-size:11.5px;">Đã đạt ✓</span>` : ''}
@@ -1770,23 +1780,60 @@
   }
 
   function renderEssayOutlineMode(ep) {
-    const masteredCount = ep.masteredTopics.length;
-    const pct = ESSAY_TOPICS.length ? Math.round((masteredCount * 100) / ESSAY_TOPICS.length) : 0;
+    const topicProgressList = ESSAY_TOPICS.map((t) => {
+      const qs = getTopicQuizStats(t.id, ep);
+      const isMastered = ep.masteredTopics.includes(t.id);
+      const masteredPct = isMastered ? 100 : 0;
+      const avgPct = Math.round((qs.pct + masteredPct) / 2);
+      return { topic: t, qs, isMastered, avgPct, unlocked: qs.pct >= 50 };
+    });
+
+    const overallAvgPct = topicProgressList.length
+      ? Math.round(topicProgressList.reduce((acc, item) => acc + item.avgPct, 0) / topicProgressList.length)
+      : 0;
+    const masteredCount = topicProgressList.filter((x) => x.isMastered).length;
+    const unlockedCount = topicProgressList.filter((x) => x.unlocked).length;
 
     return `
-      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:700;font-size:14px;">Tiến độ thuộc 8 câu trọng tâm</span>
-          <span class="mono" style="font-weight:800;color:var(--emerald-dark);">${masteredCount}/${ESSAY_TOPICS.length} (${pct}%)</span>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:16px;">
+          ${renderMasteryRingSvg(
+            overallAvgPct / 100,
+            88,
+            9,
+            overallAvgPct >= 75 ? 'var(--emerald)' : overallAvgPct >= 40 ? 'var(--primary)' : 'var(--gold)',
+            `<span class="mono" style="font-size:19px;font-weight:800;">${overallAvgPct}%</span>
+             <span style="font-size:10px;color:var(--on-surface-muted);">tổng hợp</span>`
+          )}
+          <div style="flex:1;min-width:0;">
+            <div class="h-title" style="font-size:16px;">Tiến độ thuộc 8 câu trọng tâm</div>
+            <div style="font-size:12.5px;color:var(--on-surface-muted);margin-top:4px;line-height:1.45;">
+              Trung bình giữa bài tập mở khóa &amp; đánh dấu đã thuộc:
+              <br /><strong>${unlockedCount}/8</strong> câu đã mở khóa • <strong>${masteredCount}/8</strong> câu đã thuộc
+            </div>
+          </div>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:var(--emerald);"></div></div>
+
+        <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;">
+          <div style="font-size:12px;font-weight:700;color:var(--on-surface-muted);margin-bottom:8px;">Biểu đồ % hoàn thành từng câu (Câu 1 – Câu 8)</div>
+          <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:86px;">
+            ${topicProgressList.map((item) => {
+              const barH = Math.max(8, Math.round((item.avgPct * 56) / 100));
+              const barColor = item.avgPct >= 100 ? 'var(--emerald)' : item.avgPct >= 50 ? 'var(--primary)' : item.avgPct > 0 ? 'var(--gold)' : 'rgba(185,166,219,0.4)';
+              return `
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <span class="mono" style="font-size:10px;font-weight:700;color:var(--on-surface-muted);">${item.avgPct}%</span>
+                  <div style="width:100%;max-width:22px;height:${barH}px;border-radius:6px 6px 3px 3px;background:${barColor};transition:height 0.25s ease;"></div>
+                  <span class="mono" style="font-size:10.5px;font-weight:800;color:var(--primary);">C${item.topic.id}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
       </div>
 
-      ${ESSAY_TOPICS.map((t) => {
+      ${topicProgressList.map(({ topic: t, qs, isMastered, avgPct, unlocked }) => {
         const expanded = ui.essayExpandedId === t.id;
-        const isMastered = ep.masteredTopics.includes(t.id);
-        const qs = getTopicQuizStats(t.id, ep);
-        const unlocked = qs.pct >= 50;
 
         return `
           <div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:${isMastered ? 'rgba(0,196,125,0.55)' : 'var(--outline)'};">
@@ -1802,11 +1849,11 @@
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                 ${renderMasteryRingSvg(
-                  qs.pct / 100,
+                  avgPct / 100,
                   48,
                   5,
-                  unlocked ? 'var(--emerald)' : 'var(--primary)',
-                  `<span class="mono" style="font-size:11px;font-weight:800;">${qs.pct}%</span>`
+                  avgPct >= 100 ? 'var(--emerald)' : unlocked ? 'var(--primary)' : 'var(--gold)',
+                  `<span class="mono" style="font-size:11px;font-weight:800;">${avgPct}%</span>`
                 )}
                 <span class="pill" style="background:var(--surface-variant);color:var(--on-surface-muted);">${expanded ? '▲' : '▼'}</span>
               </div>
@@ -1866,7 +1913,7 @@
         advanceEssayArenaQuestion();
       } else {
         const pill = document.getElementById('btn-ea-autonext');
-        if (pill) pill.textContent = `Tự chuyển: ${cur.autoNextSeconds}s`;
+        if (pill) pill.innerHTML = renderAutoNextIconHtml(cur.autoNextSeconds);
         const nextBtn = document.getElementById('btn-ea-next');
         if (nextBtn) nextBtn.innerHTML = `Tiếp tục (${cur.autoNextSeconds}s) ${svgIcon('arrowRight', 18)}`;
       }
@@ -2140,8 +2187,8 @@
               ${svgIcon('flame', 16)} <span class="mono">${ea.streak}</span>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
-              <button class="autonext-pill ${store.settings.autoNextEnabled ? 'active' : ''}" id="btn-ea-autonext" title="Tự động chuyển câu sau 5 giây">
-                ${store.settings.autoNextEnabled ? (checked && ea.autoNextSeconds > 0 ? `Tự chuyển: ${ea.autoNextSeconds}s` : 'Tự chuyển 5s: Bật') : 'Tự chuyển 5s'}
+              <button class="autonext-pill ${store.settings.autoNextEnabled ? 'active' : ''}" id="btn-ea-autonext" title="${store.settings.autoNextEnabled ? 'Đang bật tự chuyển câu sau 5s (nhấn để tắt)' : 'Bật tự chuyển câu sau 5s'}">
+                ${renderAutoNextIconHtml(checked && ea.autoNextSeconds > 0 ? ea.autoNextSeconds : 5)}
               </button>
               <button class="icon-btn ${soundOn ? 'active' : ''}" id="btn-ea-sound" title="Bật/Tắt âm thanh" style="width:44px;height:44px;">
                 ${svgIcon(soundOn ? 'volumeOn' : 'volumeOff', 20)}
@@ -2153,10 +2200,10 @@
             <div class="progress-fill" style="width:${progressPct}%;background:var(--primary);"></div>
           </div>
 
-          <div class="question-stage-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div class="question-stage-card" style="gap:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(185,166,219,0.28);">
               <span class="pill mono" style="background:var(--primary-container);color:var(--primary);">Mở khóa Câu ${ea.topicId}</span>
-              <span style="font-size:12px;font-weight:700;color:var(--on-surface-muted);">${escapeHtml(ea.topicTitle)}</span>
+              <span style="font-size:12px;font-weight:700;color:var(--on-surface-muted);flex:1;text-align:right;min-width:160px;">${escapeHtml(ea.topicTitle)}</span>
             </div>
 
             ${renderSingleEssayQuizCardHtml(q, ep)}
@@ -3183,8 +3230,8 @@
               ${svgIcon('flame', 16)} <span class="mono">${a.streak}</span>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
-              <button class="autonext-pill ${store.settings.autoNextEnabled ? 'active' : ''}" id="btn-arena-autonext" title="Tự động chuyển câu hỏi sau 5 giây khi làm xong">
-                ${store.settings.autoNextEnabled ? (a.isAnswered && a.autoNextSeconds > 0 ? `Tự chuyển: ${a.autoNextSeconds}s` : 'Tự chuyển 5s: Bật') : 'Tự chuyển 5s'}
+              <button class="autonext-pill ${store.settings.autoNextEnabled ? 'active' : ''}" id="btn-arena-autonext" title="${store.settings.autoNextEnabled ? 'Đang bật tự chuyển câu sau 5s (nhấn để tắt)' : 'Bật tự chuyển câu sau 5s'}">
+                ${renderAutoNextIconHtml(a.isAnswered && a.autoNextSeconds > 0 ? a.autoNextSeconds : 5)}
               </button>
               <button class="icon-btn" id="btn-arena-bookmark" title="Đánh dấu" style="width:44px;height:44px;color:${isBookmarked ? 'var(--gold)' : 'var(--on-surface)'};">
                 ${svgIcon(isBookmarked ? 'bookmark' : 'bookmarkOutline', 20)}

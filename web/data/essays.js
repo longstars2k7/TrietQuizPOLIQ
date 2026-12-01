@@ -951,5 +951,110 @@ window.TRIET_ESSAY_QUIZ = [
     options: ['YTXH chỉ biến đổi sau khi TTXH đã biến đổi', 'Sức mạnh của thói quen, tập quán, truyền thống', 'Tính bảo thủ gắn với lợi ích của các tập đoàn, giai cấp lỗi thời', 'Vì YTXH không bao giờ chịu ảnh hưởng của TTXH'],
     correctIndices: [0, 1, 2],
     explanation: '3 nguyên nhân cơ bản: tính phản ánh đi sau TTXH, sức mạnh của thói quen/truyền thống, và lợi ích bảo thủ của giai cấp cũ.'
+  },
+  // Extra 100% coverage questions across all 8 topics
+  {
+    id: 109, topicId: 1, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn 3 luận điểm phân tích Bản chất của ý thức:',
+    options: [
+      'Ý thức là hình ảnh chủ quan của thế giới khách quan',
+      'Ý thức là quá trình phản ánh mang tính tự giác, tích cực và sáng tạo gắn bó với thực tiễn xã hội',
+      'Ý thức là một hiện tượng xã hội và mang bản chất hiện thực xã hội',
+      'Ý thức là sản phẩm sinh học thuần túy, tách rời xã hội'
+    ],
+    correctIndices: [0, 1, 2],
+    explanation: 'Bản chất của ý thức gồm 3 luận điểm: hình ảnh chủ quan của TGKQ; phản ánh tự giác, tích cực, sáng tạo; và mang bản chất hiện thực xã hội.'
+  },
+  {
+    id: 110, topicId: 1, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện phần Nguồn gốc tự nhiên và Khái niệm Ý thức:',
+    template: 'Bộ óc con người là {{0}} của ý thức; còn ý thức là hình ảnh {{1}} của thế giới khách quan.',
+    answers: ['khí quan vật chất', 'chủ quan'],
+    hint: 'Gợi ý: khí quan vật chất | chủ quan',
+    explanation: 'Bộ óc là khí quan vật chất của ý thức; ý thức là hình ảnh chủ quan của thế giới khách quan.'
+  },
+  {
+    id: 111, topicId: 1, type: 'matching', typeLabel: 'Nối cặp',
+    prompt: 'Ghép 4 ý về vai trò tác động trở lại của ý thức đối với vật chất:',
+    pairs: [
+      { left: 'Tính độc lập tương đối', right: 'Ý thức có đời sống và quy luật vận động riêng' },
+      { left: 'Con đường tác động', right: 'Phải thông qua hoạt động thực tiễn của con người' },
+      { left: 'Vai trò chỉ đạo', right: 'Quyết định hoạt động đúng hay sai, thành công hay thất bại' }
+    ],
+    explanation: 'Ý thức tác động trở lại vật chất qua thực tiễn và chỉ đạo hành động con người.'
+  },
+  {
+    id: 112, topicId: 1, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Liên hệ thực tiễn của Câu 1 đòi hỏi sinh viên phải tôn trọng năng lực, điều kiện khách quan đồng thời phát huy nỗ lực chủ quan trong học tập."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Đó là sự vận dụng trực tiếp ý nghĩa phương pháp luận từ mối quan hệ vật chất – ý thức.'
+  },
+  {
+    id: 209, topicId: 2, type: 'drag_words', typeLabel: 'Kéo thả từ',
+    prompt: 'Kéo (hoặc chạm) cụm từ để hoàn thiện khái niệm Mối liên hệ phổ biến:',
+    template: 'Mối liên hệ phổ biến dùng để chỉ tính phổ biến của các mối liên hệ tồn tại ở {{0}}, {{1}} và {{2}}.',
+    answers: ['tự nhiên', 'xã hội', 'tư duy'],
+    wordBank: ['tự nhiên', 'xã hội', 'tư duy', 'trí tưởng tượng'],
+    explanation: 'Mối liên hệ phổ biến tồn tại ở mọi sự vật, hiện tượng trong tự nhiên, xã hội và tư duy.'
+  },
+  {
+    id: 309, topicId: 3, type: 'matching', typeLabel: 'Nối cặp',
+    prompt: 'Ghép khái niệm Chất và Lượng với nội dung đúng:',
+    pairs: [
+      { left: 'Chất', right: 'Tính quy định khách quan vốn có, thống nhất các thuộc tính làm sự vật là nó' },
+      { left: 'Lượng', right: 'Tính quy định về số lượng, quy mô, trình độ, nhịp điệu vận động' },
+      { left: 'Bước nhảy', right: 'Gồm bước nhảy đột biến – dần dần, toàn bộ – cục bộ' }
+    ],
+    explanation: 'Cần nắm chắc định nghĩa Chất, Lượng và các hình thức của Bước nhảy.'
+  },
+  {
+    id: 310, topicId: 3, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn các yêu cầu thuộc 4 ý nghĩa phương pháp luận của Quy luật Lượng – Chất:',
+    options: [
+      'Biết tích lũy về lượng, tránh nôn nóng (tả khuynh) và bảo thủ (hữu khuynh)',
+      'Thực hiện bước nhảy khi lượng đã đạt điểm nút',
+      'Xác định đúng quy mô và nhịp điệu bước nhảy phù hợp điều kiện cụ thể',
+      'Tác động vào phương thức liên kết giữa các yếu tố tạo thành sự vật'
+    ],
+    correctIndices: [0, 1, 2, 3],
+    explanation: 'Cả 4 phương án đều là 4 ý nghĩa phương pháp luận chuẩn của Quy luật Lượng – Chất.'
+  },
+  {
+    id: 409, topicId: 4, type: 'drag_words', typeLabel: 'Kéo thả từ',
+    prompt: 'Kéo (hoặc chạm) cụm từ để hoàn thiện 3 vai trò của Thực tiễn đối với Nhận thức:',
+    template: 'Thực tiễn là {{0}} của nhận thức; là {{1}} của nhận thức; và là {{2}} (vừa tuyệt đối vừa tương đối).',
+    answers: ['cơ sở, động lực', 'mục đích', 'tiêu chuẩn của chân lý'],
+    wordBank: ['cơ sở, động lực', 'mục đích', 'tiêu chuẩn của chân lý', 'kết quả cuối cùng'],
+    explanation: '3 vai trò của thực tiễn: cơ sở–động lực, mục đích, và tiêu chuẩn của chân lý.'
+  },
+  {
+    id: 509, topicId: 5, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện kết cấu của Kiến trúc thượng tầng (KTTT):',
+    template: 'KTTT gồm toàn bộ những {{0}}, tư tưởng xã hội với những {{1}} xã hội tương ứng hình thành trên một CSHT nhất định.',
+    answers: ['quan điểm', 'thiết chế'],
+    hint: 'Gợi ý: quan điểm | thiết chế',
+    explanation: 'KTTT gồm hệ thống hình thái ý thức xã hội (quan điểm, tư tưởng) và các thiết chế xã hội tương ứng.'
+  },
+  {
+    id: 609, topicId: 6, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Theo quan điểm của các nhà kinh điển chủ nghĩa Mác – Lênin, dân tộc là gì?',
+    options: ['Sản phẩm ngẫu nhiên của tự nhiên', 'Sản phẩm của quá trình phát triển lâu dài của lịch sử xã hội, gắn với phương thức sản xuất', 'Một tổ chức tôn giáo cổ đại', 'Một cộng đồng chỉ có yếu tố huyết thống'],
+    correctIndex: 1,
+    explanation: 'Dân tộc là sản phẩm của quá trình phát triển lâu dài của lịch sử xã hội, gắn liền với sự phát triển của phương thức sản xuất.'
+  },
+  {
+    id: 709, topicId: 7, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Theo Văn kiện Đại hội XIV (2026), quyền lực nhà nước ở Việt Nam được tổ chức theo nguyên tắc nào?',
+    options: ['Tam quyền phân lập đối kháng', 'Thống nhất quyền lực đi đôi với phân công rành mạch, phối hợp chặt chẽ và kiểm soát quyền lực giữa lập pháp, hành pháp, tư pháp', 'Tập trung toàn bộ vào một cơ quan duy nhất không cần giám sát', 'Phân quyền tuyệt đối cho địa phương'],
+    correctIndex: 1,
+    explanation: 'Quyền lực nhà nước là thống nhất, có sự phân công rành mạch, phối hợp chặt chẽ và tăng cường kiểm soát quyền lực dưới sự giám sát của nhân dân.'
+  },
+  {
+    id: 809, topicId: 8, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện khái niệm Ý thức xã hội (YTXH):',
+    template: 'Ý thức xã hội là mặt {{0}} của đời sống xã hội, nảy sinh từ {{1}} và phản ánh nó trong những giai đoạn nhất định.',
+    answers: ['tinh thần', 'tồn tại xã hội'],
+    hint: 'Gợi ý: tinh thần | tồn tại xã hội',
+    explanation: 'YTXH là mặt tinh thần của đời sống xã hội, nảy sinh từ tồn tại xã hội và phản ánh tồn tại xã hội.'
   }
 ];
