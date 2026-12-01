@@ -1910,11 +1910,12 @@
 
   function formatEssayBulletHtml(bullet) {
     const raw = String(bullet || '');
-    const m = raw.match(/^((?:[a-f]\.|•|\d+\.)\s*[^:]{2,80}:)(.*)$/);
-    if (m) {
-      return `<strong>${escapeHtml(m[1])}</strong>${escapeHtml(m[2])}`;
+    const isPlus = raw.startsWith('+ ');
+    const escaped = escapeHtml(raw).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    if (isPlus) {
+      return `<div style="padding-left:14px;font-size:13px;line-height:1.55;">${escaped}</div>`;
     }
-    return escapeHtml(raw);
+    return `<div style="font-size:13px;line-height:1.55;">${escaped}</div>`;
   }
 
   function renderEssayOutlineMode(ep) {
@@ -1972,7 +1973,7 @@
                 ${t.sections.map((sec) => `
                   <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
                     <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
-                    ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${formatEssayBulletHtml(b)}</div>`).join('')}
+                    ${sec.bullets.map((b) => formatEssayBulletHtml(b)).join('')}
                   </div>
                 `).join('')}
                 <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="width:100%;">
@@ -3440,7 +3441,7 @@
 
         <!-- Footer -->
         <div class="card" style="text-align:center;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.7.8</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.8.0</div>
           <div style="font-size:12.5px;font-weight:600;">Ứng dụng nội bộ được phát triển bởi:</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--on-surface-muted);">
             <span>Phiên bản Android:</span>
