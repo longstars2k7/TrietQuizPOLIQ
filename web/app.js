@@ -1659,68 +1659,131 @@
         </div>
       `;
     } else if (q.type === 'multiple_response') {
+      const optColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)', 'var(--indigo-mid)'];
+      const labels = ['A', 'B', 'C', 'D', 'E'];
       bodyHtml = q.options.map((opt, idx) => {
+        const optColor = optColors[idx % optColors.length];
         const sel = Array.isArray(ans) && ans.includes(idx);
         const corr = checked && q.correctIndices.includes(idx);
+        const wrongSel = checked && sel && !q.correctIndices.includes(idx);
+        const bg = corr
+          ? 'rgba(0,196,125,0.16)'
+          : wrongSel
+            ? 'rgba(225,45,72,0.14)'
+            : sel
+              ? 'rgba(46,20,112,0.09)'
+              : 'var(--surface-variant)';
+        const border = corr
+          ? '1.5px solid var(--emerald)'
+          : wrongSel
+            ? '1.5px solid var(--wrong)'
+            : sel
+              ? `1.5px solid ${optColor}`
+              : '1.5px solid transparent';
         return `
-          <label class="rubric-item" style="${corr ? 'border:1.5px solid var(--emerald);background:rgba(0,196,125,0.12);' : ''}">
+          <label class="rubric-item" style="background:${bg};border:${border};border-left:5px solid ${optColor};">
             <input type="checkbox" class="eq-mr-chk" data-qid="${q.id}" data-idx="${idx}" ${sel ? 'checked' : ''} ${checked ? 'disabled' : ''} />
-            <span>${escapeHtml(opt)}</span>
+            <span class="mono" style="width:24px;height:24px;border-radius:7px;background:${optColor};color:#FFFFFF;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${labels[idx] || idx + 1}</span>
+            <span style="flex:1;font-weight:${sel || corr ? '700' : '500'};">${escapeHtml(opt)}</span>
           </label>
         `;
       }).join('');
     } else if (q.type === 'true_false') {
+      const tfItems = [
+        { val: true, label: 'Đúng', badge: 'Đ', optCls: 'opt-0' },
+        { val: false, label: 'Sai', badge: 'S', optCls: 'opt-3' }
+      ];
       bodyHtml = `
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
-          <button type="button" class="btn ${ans === true ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="true" ${checked ? 'disabled' : ''}>Đúng</button>
-          <button type="button" class="btn ${ans === false ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="false" ${checked ? 'disabled' : ''}>Sai</button>
+        <div class="options-grid">
+          ${tfItems.map((it) => {
+            const sel = ans === it.val;
+            const corr = it.val === q.correctBool;
+            let stateCls = '';
+            let extraStyle = '';
+            if (checked) {
+              if (corr) stateCls = 'is-correct';
+              else if (sel) stateCls = 'is-wrong';
+              else stateCls = 'is-dimmed';
+            } else if (sel) {
+              extraStyle = 'box-shadow: 0 0 0 3px var(--primary), 0 5px 0 var(--indigo); transform: translateY(-1px);';
+            }
+            return `
+              <button type="button" class="option-tile ${it.optCls} ${stateCls} eq-tf-btn" data-qid="${q.id}" data-val="${it.val}" style="${extraStyle}" ${checked ? 'disabled' : ''}>
+                <span class="option-badge">${it.badge}</span>
+                <span class="option-text">${it.label}</span>
+              </button>
+            `;
+          }).join('')}
         </div>
       `;
     } else if (q.type === 'crossword_short') {
+      const optColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)'];
       const targetChars = Array.from(q.answer);
       const hintSet = new Set(q.hintIndices || []);
       const userStr = normalizeCrossword(ans || '');
       const userChars = Array.from(userStr);
+      let wordIdx = 0;
       bodyHtml = `
         <div class="cw-grid" data-qid="${q.id}">
           ${targetChars.map((ch, idx) => {
-            if (ch === ' ') return `<span class="cw-cell space"></span>`;
+            if (ch === ' ') {
+              wordIdx += 1;
+              return `<span class="cw-cell space"></span>`;
+            }
+            const wordColor = optColors[wordIdx % optColors.length];
             const isHint = hintSet.has(idx);
             const typed = userChars[idx] || '';
             const val = isHint ? ch : (typed === ' ' ? '' : typed);
             const cls = isHint ? 'cw-cell-input hint' : val ? 'cw-cell-input filled' : 'cw-cell-input';
-            return `<input type="text" maxlength="1" class="${cls}" data-qid="${q.id}" data-cidx="${idx}" value="${escapeHtml(val)}" ${isHint || checked ? 'readonly tabindex="-1"' : ''} aria-label="Ô chữ ${idx + 1}" />`;
+            const style = isHint
+              ? `background:${wordColor};border-color:${wordColor};color:#FFFFFF;`
+              : val
+                ? `border-color:${wordColor};`
+                : `border-color:${wordColor};background:var(--surface);`;
+            return `<input type="text" maxlength="1" class="${cls}" data-qid="${q.id}" data-cidx="${idx}" value="${escapeHtml(val)}" style="${style}" ${isHint || checked ? 'readonly tabindex="-1"' : ''} aria-label="Ô chữ ${idx + 1}" />`;
           }).join('')}
         </div>
         <div style="font-size:12px;color:var(--on-surface-muted);">
-          Nhập trực tiếp từng chữ cái/chữ số vào các ô trống (các ô màu tím là gợi ý sẵn).
+          Nhập trực tiếp từng chữ cái/chữ số vào các ô trống (các ô tô màu sẵn là gợi ý).
         </div>
       `;
     } else if (q.type === 'sequence') {
+      const optColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)'];
       bodyHtml = `
         <div style="display:flex;flex-direction:column;gap:8px;">
-          ${ans.map((itemIdx, pos) => `
-            <div class="seq-item" style="${checked ? (itemIdx === pos ? 'border-color:var(--emerald);background:rgba(0,196,125,0.12);' : 'border-color:var(--wrong);background:rgba(225,45,72,0.1);') : ''}">
-              <span><strong class="mono">${pos + 1}.</strong> ${escapeHtml(q.items[itemIdx])}</span>
-              <div class="seq-controls">
-                <button type="button" class="seq-btn eq-seq-up" data-qid="${q.id}" data-pos="${pos}" ${checked || pos === 0 ? 'disabled' : ''}>↑</button>
-                <button type="button" class="seq-btn eq-seq-down" data-qid="${q.id}" data-pos="${pos}" ${checked || pos === ans.length - 1 ? 'disabled' : ''}>↓</button>
+          ${ans.map((itemIdx, pos) => {
+            const c = optColors[pos % optColors.length];
+            return `
+              <div class="seq-item" style="border-left:5px solid ${c};${checked ? (itemIdx === pos ? 'border-color:var(--emerald);background:rgba(0,196,125,0.12);' : 'border-color:var(--wrong);background:rgba(225,45,72,0.1);') : ''}">
+                <span style="display:flex;align-items:center;gap:8px;">
+                  <span class="mono" style="width:24px;height:24px;border-radius:7px;background:${c};color:#FFFFFF;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${pos + 1}</span>
+                  <span>${escapeHtml(q.items[itemIdx])}</span>
+                </span>
+                <div class="seq-controls">
+                  <button type="button" class="seq-btn eq-seq-up" data-qid="${q.id}" data-pos="${pos}" ${checked || pos === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="seq-btn eq-seq-down" data-qid="${q.id}" data-pos="${pos}" ${checked || pos === ans.length - 1 ? 'disabled' : ''}>↓</button>
+                </div>
               </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       `;
     } else if (q.type === 'matching') {
+      const optColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)'];
       const rightOptions = Array.isArray(q.shuffledRights) ? q.shuffledRights : q.pairs.map((p) => p.right);
       bodyHtml = `
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${q.pairs.map((p, idx) => {
+            const c = optColors[idx % optColors.length];
             const cur = ans[idx] || '';
             const ok = checked && cur === p.right;
             return `
-              <div class="match-row" style="${checked ? (ok ? 'border:1.5px solid var(--emerald);' : 'border:1.5px solid var(--wrong);') : ''}">
-                <div style="font-weight:700;font-size:13px;">${escapeHtml(p.left)}</div>
-                <select class="input-box eq-match-sel" data-qid="${q.id}" data-idx="${idx}" style="min-height:38px;padding:6px 10px;font-size:12.5px;" ${checked ? 'disabled' : ''}>
+              <div class="match-row" style="border-left:5px solid ${c};${checked ? (ok ? 'border:1.5px solid var(--emerald);background:rgba(0,196,125,0.12);' : 'border:1.5px solid var(--wrong);background:rgba(225,45,72,0.1);') : ''}">
+                <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;">
+                  <span class="mono" style="width:24px;height:24px;border-radius:7px;background:${c};color:#FFFFFF;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${idx + 1}</span>
+                  <span>${escapeHtml(p.left)}</span>
+                </div>
+                <select class="input-box eq-match-sel" data-qid="${q.id}" data-idx="${idx}" style="min-height:38px;padding:6px 10px;font-size:12.5px;border-color:${c};" ${checked ? 'disabled' : ''}>
                   <option value="">-- Chọn nội dung tương ứng --</option>
                   ${rightOptions.map((ro) => `<option value="${escapeHtml(ro)}" ${cur === ro ? 'selected' : ''}>${escapeHtml(ro)}</option>`).join('')}
                 </select>
@@ -1730,28 +1793,41 @@
         </div>
       `;
     } else if (q.type === 'fill_blanks') {
+      const optColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)'];
       const parts = q.template.split(/\{\{(\d+)\}\}/g);
       let html = '';
       for (let i = 0; i < parts.length; i++) {
         if (i % 2 === 0) html += escapeHtml(parts[i]);
         else {
           const bIdx = Number(parts[i]);
+          const c = optColors[bIdx % optColors.length];
           const val = ans[bIdx] || '';
-          html += `<input type="text" class="inline-blank-input eq-fb-input" data-qid="${q.id}" data-bidx="${bIdx}" placeholder="(${bIdx + 1})..." value="${escapeHtml(val)}" ${checked ? 'disabled' : ''} />`;
+          const ok = checked && String(val).trim().toLowerCase() === q.answers[bIdx].toLowerCase();
+          const borderColor = checked ? (ok ? 'var(--emerald)' : 'var(--wrong)') : c;
+          html += `<input type="text" class="inline-blank-input eq-fb-input" data-qid="${q.id}" data-bidx="${bIdx}" placeholder="(${bIdx + 1})..." value="${escapeHtml(val)}" style="border:2px solid ${borderColor};border-left:5px solid ${borderColor};" ${checked ? 'disabled' : ''} />`;
         }
       }
       bodyHtml = `<div class="cloze-paragraph">${html}</div>`;
     } else if (q.type === 'drag_words') {
+      const optColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)', 'var(--indigo-mid)'];
       const parts = q.template.split(/\{\{(\d+)\}\}/g);
       let html = '';
       for (let i = 0; i < parts.length; i++) {
         if (i % 2 === 0) html += escapeHtml(parts[i]);
         else {
           const bIdx = Number(parts[i]);
+          const c = optColors[bIdx % optColors.length];
           const chosen = ans[bIdx] || '';
           let cls = 'cloze-blank';
-          if (checked) cls += chosen === q.answers[bIdx] ? ' correct' : ' wrong';
-          html += `<button type="button" class="${cls} eq-dw-blank" data-qid="${q.id}" data-bidx="${bIdx}" ${checked ? 'disabled' : ''}>${escapeHtml(chosen || `(${bIdx + 1}) Thả/chọn từ`)}</button>`;
+          let blankStyle = `border-color:${c};color:${c};background:rgba(46,20,112,0.06);`;
+          if (checked) {
+            const isOk = chosen === q.answers[bIdx];
+            cls += isOk ? ' correct' : ' wrong';
+            blankStyle = '';
+          } else if (chosen) {
+            blankStyle = `border-style:solid;border-color:${c};background:${c};color:#FFFFFF;`;
+          }
+          html += `<button type="button" class="${cls} eq-dw-blank" data-qid="${q.id}" data-bidx="${bIdx}" style="${blankStyle}" ${checked ? 'disabled' : ''}>${escapeHtml(chosen || `(${bIdx + 1}) Thả/chọn từ`)}</button>`;
         }
       }
       const used = new Set((ans || []).filter(Boolean));
@@ -1759,7 +1835,14 @@
         <div class="cloze-paragraph">${html}</div>
         <div style="font-size:12px;color:var(--on-surface-muted);">Kéo từ bên dưới thả vào ô trống hoặc chạm để điền tuần tự:</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          ${q.wordBank.map((w) => `<button type="button" draggable="${checked ? 'false' : 'true'}" class="chip eq-dw-word ${used.has(w) ? 'selected' : ''}" data-qid="${q.id}" data-word="${escapeHtml(w)}" ${checked ? 'disabled' : ''}>${escapeHtml(w)}</button>`).join('')}
+          ${q.wordBank.map((w, wIdx) => {
+            const c = optColors[wIdx % optColors.length];
+            const isUsed = used.has(w);
+            const chipStyle = isUsed
+              ? `opacity:0.42;border-color:${c};color:${c};background:var(--surface);`
+              : `background:${c};border-color:${c};color:#FFFFFF;box-shadow:0 3px 0 rgba(0,0,0,0.18);`;
+            return `<button type="button" draggable="${checked ? 'false' : 'true'}" class="chip eq-dw-word ${isUsed ? 'selected' : ''}" data-qid="${q.id}" data-word="${escapeHtml(w)}" style="${chipStyle}" ${checked ? 'disabled' : ''}>${escapeHtml(w)}</button>`;
+          }).join('')}
         </div>
       `;
     }
@@ -2131,6 +2214,140 @@
             `;
           }).join('')}
         </div>
+      `;
+    } else if (q.type === 'multiple_response') {
+      const mrColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)', 'var(--indigo-mid)'];
+      const mrLabels = ['A', 'B', 'C', 'D', 'E'];
+      const userSet = new Set(Array.isArray(rec.userAnswer) ? rec.userAnswer : []);
+      const corrSet = new Set(q.correctIndices || []);
+      detailHtml = `
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${q.options.map((opt, oIdx) => {
+            const c = mrColors[oIdx % mrColors.length];
+            const isCorr = corrSet.has(oIdx);
+            const isSel = userSet.has(oIdx);
+            let bg = 'var(--surface-variant)';
+            let border = '1.5px solid transparent';
+            let badge = '';
+            let badgeBg = '';
+            let badgeColor = '';
+            if (isCorr && isSel) {
+              bg = 'rgba(0,196,125,0.14)';
+              border = '1.5px solid var(--emerald)';
+              badge = 'Bạn chọn • Đúng';
+              badgeBg = 'rgba(0,196,125,0.2)';
+              badgeColor = 'var(--emerald-dark)';
+            } else if (isCorr) {
+              bg = 'rgba(0,196,125,0.10)';
+              border = '1.5px dashed var(--emerald)';
+              badge = 'Đáp án đúng (Thiếu)';
+              badgeBg = 'rgba(0,196,125,0.18)';
+              badgeColor = 'var(--emerald-dark)';
+            } else if (isSel) {
+              bg = 'rgba(225,45,72,0.12)';
+              border = '1.5px solid var(--wrong)';
+              badge = 'Bạn chọn (Sai)';
+              badgeBg = 'rgba(225,45,72,0.18)';
+              badgeColor = 'var(--wrong)';
+            }
+            return `
+              <div style="padding:8px 10px;border-radius:10px;display:flex;align-items:center;gap:8px;background:${bg};border:${border};border-left:4px solid ${c};">
+                <span class="mono" style="width:24px;height:24px;border-radius:7px;background:${c};color:#FFFFFF;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${mrLabels[oIdx] || oIdx + 1}</span>
+                <span style="flex:1;font-size:13px;font-weight:${isCorr || isSel ? '700' : '500'};">${escapeHtml(opt)}</span>
+                ${badge ? `<span class="pill" style="font-size:10.5px;padding:2px 8px;background:${badgeBg};color:${badgeColor};">${badge}</span>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (q.type === 'true_false') {
+      const tfRows = [
+        { val: true, label: 'Đúng', badge: 'Đ', color: 'var(--opt-a)' },
+        { val: false, label: 'Sai', badge: 'S', color: 'var(--opt-d)' }
+      ];
+      detailHtml = `
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${tfRows.map((it) => {
+            const isCorr = it.val === q.correctBool;
+            const isSel = rec.userAnswer === it.val;
+            let bg = 'var(--surface-variant)';
+            let border = '1.5px solid transparent';
+            let badge = '';
+            let badgeBg = '';
+            let badgeColor = '';
+            if (isCorr) {
+              bg = 'rgba(0,196,125,0.14)';
+              border = '1.5px solid var(--emerald)';
+              badge = isSel ? 'Bạn chọn • Đúng' : 'Đáp án đúng';
+              badgeBg = 'rgba(0,196,125,0.2)';
+              badgeColor = 'var(--emerald-dark)';
+            } else if (isSel) {
+              bg = 'rgba(225,45,72,0.12)';
+              border = '1.5px solid var(--wrong)';
+              badge = 'Bạn chọn (Sai)';
+              badgeBg = 'rgba(225,45,72,0.18)';
+              badgeColor = 'var(--wrong)';
+            }
+            return `
+              <div style="padding:8px 10px;border-radius:10px;display:flex;align-items:center;gap:8px;background:${bg};border:${border};border-left:4px solid ${it.color};">
+                <span class="mono" style="width:24px;height:24px;border-radius:7px;background:${it.color};color:#FFFFFF;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${it.badge}</span>
+                <span style="flex:1;font-size:13px;font-weight:700;">${it.label}</span>
+                ${badge ? `<span class="pill" style="font-size:10.5px;padding:2px 8px;background:${badgeBg};color:${badgeColor};">${badge}</span>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (q.type === 'matching') {
+      const uMap = rec.userAnswer || {};
+      detailHtml = `
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${q.pairs.map((p, pIdx) => {
+            const c = optColors[pIdx % optColors.length];
+            const uVal = uMap[pIdx] || 'Chưa chọn';
+            const ok = uVal === p.right;
+            return `
+              <div style="padding:8px 10px;border-radius:10px;background:${ok ? 'rgba(0,196,125,0.12)' : 'rgba(225,45,72,0.10)'};border:1.5px solid ${ok ? 'var(--emerald)' : 'var(--wrong)'};border-left:4px solid ${c};display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;">
+                  <span><span class="mono" style="color:${c};">${pIdx + 1}.</span> ${escapeHtml(p.left)}</span>
+                  <span style="font-size:11.5px;color:${ok ? 'var(--emerald-dark)' : 'var(--wrong)'};">${ok ? 'Đúng' : 'Sai'}</span>
+                </div>
+                <div style="font-size:12.5px;color:${ok ? 'var(--emerald-dark)' : 'var(--wrong)'};">Bạn nối: <strong>${escapeHtml(uVal)}</strong></div>
+                ${!ok ? `<div style="font-size:12.5px;color:var(--emerald-dark);">Đáp án đúng: <strong>${escapeHtml(p.right)}</strong></div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (q.type === 'fill_blanks' || q.type === 'drag_words') {
+      const uArr = Array.isArray(rec.userAnswer) ? rec.userAnswer : [];
+      const parts = q.template.split(/\{\{(\d+)\}\}/g);
+      let paraHtml = '';
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 0) paraHtml += escapeHtml(parts[i]);
+        else {
+          const bIdx = Number(parts[i]);
+          const uVal = String(uArr[bIdx] || '').trim();
+          const exp = q.answers[bIdx];
+          const ok = uVal.toLowerCase() === exp.toLowerCase();
+          paraHtml += `<span style="display:inline-block;padding:2px 8px;margin:2px;border-radius:7px;font-weight:700;font-size:13px;background:${ok ? 'rgba(0,196,125,0.16)' : 'rgba(225,45,72,0.14)'};border:1.5px solid ${ok ? 'var(--emerald)' : 'var(--wrong)'};color:${ok ? 'var(--emerald-dark)' : 'var(--wrong)'};">${escapeHtml(uVal || '(trống)')}${!ok ? ` → ${escapeHtml(exp)}` : ''}</span>`;
+        }
+      }
+      detailHtml = `<div style="font-size:13.5px;line-height:1.7;padding:8px 10px;border-radius:10px;background:var(--surface-variant);">${paraHtml}</div>`;
+    } else if (q.type === 'crossword_short') {
+      const uStr = normalizeCrossword(rec.userAnswer || '');
+      const targetChars = Array.from(q.answer);
+      const uChars = Array.from(uStr);
+      detailHtml = `
+        <div class="cw-grid" style="margin:2px 0;">
+          ${targetChars.map((ch, cIdx) => {
+            if (ch === ' ') return `<span class="cw-cell space"></span>`;
+            const typed = uChars[cIdx] || '';
+            const ok = typed && (typed === ch || stripVietnameseAccents(typed) === stripVietnameseAccents(ch));
+            return `<span class="cw-cell" style="background:${ok ? 'rgba(0,196,125,0.16)' : 'rgba(225,45,72,0.14)'};border-color:${ok ? 'var(--emerald)' : 'var(--wrong)'};color:${ok ? 'var(--emerald-dark)' : 'var(--wrong)'};">${escapeHtml(typed || '_')}</span>`;
+          }).join('')}
+        </div>
+        ${!rec.isCorrect ? `<div style="font-size:13px;font-weight:700;color:var(--emerald-dark);">Đáp án đúng: ${escapeHtml(q.answer)}</div>` : ''}
       `;
     } else {
       detailHtml = `
