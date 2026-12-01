@@ -1302,3 +1302,111 @@ body[data-theme="dark"] .question-stage-card {
   accent-color: var(--emerald-dark);
   flex-shrink: 0;
 }
+
+
+/* Multi-format Essay Question Types */
+.seq-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-variant);
+  border: 1.5px solid var(--outline);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.seq-controls {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.seq-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.match-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-variant);
+}
+
+@media (min-width: 600px) {
+  .match-row {
+    grid-template-columns: 1fr 1.2fr;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.inline-blank-input {
+  display: inline-block;
+  min-width: 150px;
+  padding: 4px 10px;
+  margin: 2px 4px;
+  border-radius: 8px;
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.inline-blank-select {
+  display: inline-block;
+  padding: 4px 10px;
+  margin: 2px 4px;
+  border-radius: 8px;
+  border: 1.5px solid var(--primary);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.likert-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-variant);
+}
+
+.likert-scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.likert-btn {
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.likert-btn.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
