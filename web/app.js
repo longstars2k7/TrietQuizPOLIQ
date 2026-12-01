@@ -4,6 +4,9 @@
   const STORAGE_KEY = 'triet_quiz_web_v2';
   const ALL_QUESTIONS = Array.isArray(window.TRIET_QUESTIONS) ? window.TRIET_QUESTIONS : [];
   const QUESTIONS_BY_ID = Object.fromEntries(ALL_QUESTIONS.map((q) => [q.id, q]));
+  const ESSAY_TOPICS = Array.isArray(window.TRIET_ESSAYS) ? window.TRIET_ESSAYS : [];
+  const ESSAY_FLASHCARDS = Array.isArray(window.TRIET_ESSAY_FLASHCARDS) ? window.TRIET_ESSAY_FLASHCARDS : [];
+  const ESSAY_CLOZE = Array.isArray(window.TRIET_ESSAY_CLOZE) ? window.TRIET_ESSAY_CLOZE : [];
 
   // =========================================================================
   // DOMAIN MODELS (Exact parity with QuestionModels.kt)
@@ -152,6 +155,12 @@
         syncCode: '',
         autoSync: false,
         lastSyncAt: 0
+      },
+      essayProgress: {
+        masteredTopics: [],
+        rememberedCards: [],
+        completedCloze: [],
+        drafts: {}
       }
     };
   }
@@ -182,7 +191,15 @@
         gamification: { ...base.gamification, ...(parsed.gamification || {}) },
         studyGoal: { ...base.studyGoal, ...(parsed.studyGoal || {}) },
         studyTime: mergedStudyTime,
-        syncConfig: { ...base.syncConfig, ...(parsed.syncConfig || {}) }
+        syncConfig: { ...base.syncConfig, ...(parsed.syncConfig || {}) },
+        essayProgress: {
+          ...base.essayProgress,
+          ...(parsed.essayProgress || {}),
+          masteredTopics: Array.isArray(parsed.essayProgress?.masteredTopics) ? parsed.essayProgress.masteredTopics : [],
+          rememberedCards: Array.isArray(parsed.essayProgress?.rememberedCards) ? parsed.essayProgress.rememberedCards : [],
+          completedCloze: Array.isArray(parsed.essayProgress?.completedCloze) ? parsed.essayProgress.completedCloze : [],
+          drafts: parsed.essayProgress?.drafts && typeof parsed.essayProgress.drafts === 'object' ? parsed.essayProgress.drafts : {}
+        }
       };
     } catch {
       return base;
@@ -202,12 +219,18 @@
   // Runtime UI state
   const ui = {
     splashDone: false,
-    route: 'home', // 'home' | 'bank' | 'stats' | 'settings' | 'arena'
-    bankSearch: '',
-    bankTopicId: 0,
-    bankFilter: 'ALL',
-    bankExpandedId: null,
-    installGuideTab: 'android', // 'android' | 'ios'
+    route: 'home', // 'home' | 'essay' | 'stats' | 'settings' | 'arena'
+    essayMode: 'outline', // 'outline' | 'flashcard' | 'cloze' | 'practice'
+    essayExpandedId: 1,
+    essayFlashTopicId: 0,
+    essayFlashIdx: 0,
+    essayFlashFlipped: false,
+    essayClozeIdx: 0,
+    essayClozeBlanks: [],
+    essayClozeChecked: false,
+    essayPracticeId: 1,
+    essayShowRubric: false,
+    essayRubricChecked: {},
     syncBusy: false,
     syncStatusText: '',
     arena: null,
@@ -320,6 +343,7 @@
   function svgIcon(name, size = 22) {
     const paths = {
       home: '<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>',
+      essay: '<path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>',
       bank: '<path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>',
       stats: '<path d="M4 9h4v11H4zm12 4h4v7h-4zm-6-9h4v16h-4z"/>',
       settings: '<path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>',
@@ -345,6 +369,20 @@
       check: '<path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>'
     };
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${paths[name] || ''}</svg>`;
+  }
+
+  function renderExplanationHtml(explanation) {
+    const raw = String(explanation || '');
+    const match = raw.match(/([\s\S]*?)(?:\nNguồn:\s*|\[Tham khảo POLIQ (?:&|\\u0026)\s*)([\s\S]*?)\]?$/);
+    if (match) {
+      const body = match[1].trim();
+      const source = match[2].trim();
+      return `
+        <div>${escapeHtml(body)}</div>
+        <div class="explanation-source">Nguồn: ${escapeHtml(source)}</div>
+      `;
+    }
+    return `<div>${escapeHtml(raw)}</div>`;
   }
 
   function renderAvatarHtml(avatarDataUrl, fullName, sizePx = 46) {
@@ -1231,8 +1269,13 @@
 
             <div class="field-group">
               <label class="field-label" for="ob-faculty">Khoa / Bộ môn *</label>
-              <input id="ob-faculty" class="input-box" type="text" placeholder="VD: Khoa Công nghệ thông tin" value="${escapeHtml(p.faculty)}" />
-              <div class="field-error-text" id="ob-faculty-err" style="display:none;">Vui lòng nhập Khoa / Bộ môn của bạn</div>
+              <select id="ob-faculty" class="input-box">
+                <option value="" ${!p.faculty ? 'selected' : ''}>-- Chọn Khoa / Bộ môn --</option>
+                ${FACULTY_OPTIONS.map((fac) => `
+                  <option value="${escapeHtml(fac)}" ${fac === p.faculty ? 'selected' : ''}>${escapeHtml(fac)}</option>
+                `).join('')}
+              </select>
+              <div class="field-error-text" id="ob-faculty-err" style="display:none;">Vui lòng chọn Khoa / Bộ môn của bạn</div>
             </div>
 
             <div class="field-group">
@@ -1244,6 +1287,11 @@
             <button type="submit" class="btn btn-crimson" style="width:100%;height:52px;font-size:15px;">
               Lưu thông tin &amp; Vào ứng dụng ${svgIcon('arrowRight', 18)}
             </button>
+
+            <div class="local-privacy-note">
+              <span style="color:var(--primary);display:inline-flex;flex-shrink:0;margin-top:1px;">${svgIcon('lock', 16)}</span>
+              <span>Dữ liệu chỉ lưu cục bộ trên trình duyệt của bạn để tự động ghi nhớ cho các lần truy cập sau, hoàn toàn bảo mật và không cần đăng nhập.</span>
+            </div>
           </form>
         </div>
       </div>
@@ -1474,6 +1522,285 @@
             </div>
           `;
         }).join('')}
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // RENDERER: ESSAY REVIEW (ÔN LUYỆN TỰ LUẬN)
+  // =========================================================================
+  function getFilteredEssayFlashcards() {
+    if (ui.essayFlashTopicId === 0) return ESSAY_FLASHCARDS;
+    return ESSAY_FLASHCARDS.filter((c) => c.topicId === ui.essayFlashTopicId);
+  }
+
+  function renderEssayOutlineMode(ep) {
+    const masteredCount = ep.masteredTopics.length;
+    const pct = ESSAY_TOPICS.length ? Math.round((masteredCount * 100) / ESSAY_TOPICS.length) : 0;
+
+    return `
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:700;font-size:14px;">Tiến độ thuộc 8 câu trọng tâm</span>
+          <span class="mono" style="font-weight:800;color:var(--emerald-dark);">${masteredCount}/${ESSAY_TOPICS.length} (${pct}%)</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:var(--emerald);"></div></div>
+      </div>
+
+      ${ESSAY_TOPICS.map((t) => {
+        const expanded = ui.essayExpandedId === t.id;
+        const isMastered = ep.masteredTopics.includes(t.id);
+        return `
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:${isMastered ? 'rgba(0,196,125,0.55)' : 'var(--outline)'};">
+            <div class="essay-topic-header" data-topic-id="${t.id}" style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;">
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="pill" style="background:var(--primary-container);color:var(--primary);font-size:11px;">${escapeHtml(t.chapter)}</span>
+                  ${isMastered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-size:11px;">Đã thuộc</span>` : ''}
+                </div>
+                <div class="h-title" style="font-size:15.5px;line-height:1.4;">${escapeHtml(t.title)}</div>
+              </div>
+              <span class="pill" style="background:var(--surface-variant);color:var(--on-surface-muted);flex-shrink:0;">${expanded ? 'Thu gọn ▲' : 'Xem chi tiết ▼'}</span>
+            </div>
+
+            ${expanded ? `
+              <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:10px;display:flex;flex-direction:column;gap:12px;">
+                ${t.sections.map((sec) => `
+                  <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
+                    <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
+                    ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${escapeHtml(b)}</div>`).join('')}
+                  </div>
+                `).join('')}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="flex:1;">
+                    ${isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc câu này'}
+                  </button>
+                  <button class="btn btn-outline essay-go-practice-btn" data-topic-id="${t.id}">
+                    Tự luyện viết →
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function renderEssayFlashcardMode(ep) {
+    const cards = getFilteredEssayFlashcards();
+    const safeIdx = cards.length ? Math.max(0, Math.min(ui.essayFlashIdx, cards.length - 1)) : 0;
+    const card = cards[safeIdx];
+    const isRemembered = card ? ep.rememberedCards.includes(card.id) : false;
+
+    return `
+      <div class="chips-scroll">
+        <button class="chip essay-fc-topic-chip ${ui.essayFlashTopicId === 0 ? 'selected' : ''}" data-topic="0">Tất cả (${ESSAY_FLASHCARDS.length})</button>
+        ${ESSAY_TOPICS.map((t) => `
+          <button class="chip essay-fc-topic-chip ${ui.essayFlashTopicId === t.id ? 'selected' : ''}" data-topic="${t.id}">
+            Câu ${t.id}
+          </button>
+        `).join('')}
+      </div>
+
+      ${card ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span class="mono" style="font-weight:700;color:var(--primary);">Thẻ ${safeIdx + 1}/${cards.length} (Câu ${card.topicId})</span>
+          <span class="mono" style="font-weight:700;color:var(--emerald-dark);">Đã nhớ: ${ep.rememberedCards.length}/${ESSAY_FLASHCARDS.length}</span>
+        </div>
+
+        <div class="essay-flashcard ${ui.essayFlashFlipped ? 'flipped' : ''}" id="essay-flashcard-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="pill" style="background:${ui.essayFlashFlipped ? 'rgba(217,139,0,0.18)' : 'var(--primary-container)'};color:${ui.essayFlashFlipped ? 'var(--gold-dark)' : 'var(--primary)'};">
+              ${ui.essayFlashFlipped ? 'Đáp án chuẩn 2026' : 'Câu hỏi gợi nhớ'}
+            </span>
+            ${isRemembered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);">Đã nhớ</span>` : ''}
+          </div>
+          <div style="font-size:16.5px;font-weight:${ui.essayFlashFlipped ? '600' : '700'};line-height:1.55;">
+            ${escapeHtml(ui.essayFlashFlipped ? card.back : card.front)}
+          </div>
+          <div style="font-size:12px;color:var(--on-surface-muted);text-align:center;">
+            Chạm vào thẻ để ${ui.essayFlashFlipped ? 'xem lại câu hỏi' : 'lật xem đáp án chuẩn'}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+          <button class="btn btn-outline" id="btn-fc-prev">← Thẻ trước</button>
+          <button class="btn btn-outline" id="btn-fc-next">Thẻ tiếp →</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+          <button class="btn ${isRemembered ? 'btn-outline' : 'btn-primary'}" id="btn-fc-toggle-remember" data-card-id="${card.id}">
+            ${isRemembered ? 'Đánh dấu chưa nhớ' : 'Đã thuộc thẻ này'}
+          </button>
+          <button class="btn btn-crimson" id="btn-fc-random">Rút thẻ ngẫu nhiên</button>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderEssayClozeMode(ep) {
+    const safeIdx = ESSAY_CLOZE.length ? Math.max(0, Math.min(ui.essayClozeIdx, ESSAY_CLOZE.length - 1)) : 0;
+    const item = ESSAY_CLOZE[safeIdx];
+    if (!item) return '';
+
+    const parts = item.template.split(/\{\{(\d+)\}\}/g);
+    let paragraphHtml = '';
+    for (let i = 0; i < parts.length; i++) {
+      if (i % 2 === 0) {
+        paragraphHtml += escapeHtml(parts[i]);
+      } else {
+        const blankIdx = Number(parts[i]);
+        const chosen = ui.essayClozeBlanks[blankIdx] || '';
+        const expected = item.answers[blankIdx];
+        let cls = 'cloze-blank';
+        if (ui.essayClozeChecked) {
+          cls += chosen === expected ? ' correct' : ' wrong';
+        }
+        paragraphHtml += `<button type="button" class="${cls}" data-blank-idx="${blankIdx}" title="Nhấn để xóa từ đã điền">${escapeHtml(chosen || `(${blankIdx + 1}) ...`)}</button>`;
+      }
+    }
+
+    const usedWords = new Set(ui.essayClozeBlanks.filter(Boolean));
+    const isCompleted = ep.completedCloze.includes(item.id);
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+        <span class="mono" style="font-weight:700;color:var(--primary);">Bài ${safeIdx + 1}/${ESSAY_CLOZE.length} (Câu ${item.topicId})</span>
+        <span class="mono" style="font-weight:700;color:var(--emerald-dark);">Hoàn thành: ${ep.completedCloze.length}/${ESSAY_CLOZE.length}</span>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="h-title" style="font-size:16px;color:var(--primary);">${escapeHtml(item.title)}</div>
+          ${isCompleted ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);">Đã hoàn thành</span>` : ''}
+        </div>
+        <div class="cloze-paragraph">${paragraphHtml}</div>
+        <div style="font-size:12px;color:var(--on-surface-muted);">
+          Chọn các cụm từ bên dưới theo đúng thứ tự để điền vào chỗ trống (nhấn vào ô trống để bỏ chọn):
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${item.wordBank.map((w) => `
+            <button type="button" class="chip cloze-word-btn ${usedWords.has(w) ? 'selected' : ''}" data-word="${escapeHtml(w)}">
+              ${escapeHtml(w)}
+            </button>
+          `).join('')}
+        </div>
+
+        ${ui.essayClozeChecked ? `
+          <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);font-size:13px;line-height:1.5;">
+            <strong>Đáp án chuẩn:</strong> ${item.answers.map((a, idx) => `(${idx + 1}) ${escapeHtml(a)}`).join(' • ')}
+          </div>
+        ` : ''}
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-cloze-check" style="flex:1;">Kiểm tra đáp án</button>
+          <button class="btn btn-outline" id="btn-cloze-reset">Làm lại</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        <button class="btn btn-outline" id="btn-cloze-prev">← Bài trước</button>
+        <button class="btn btn-outline" id="btn-cloze-next">Bài tiếp →</button>
+      </div>
+    `;
+  }
+
+  function renderEssayPracticeMode(ep) {
+    const topic = ESSAY_TOPICS.find((t) => t.id === ui.essayPracticeId) || ESSAY_TOPICS[0];
+    if (!topic) return '';
+    const draft = ep.drafts[topic.id] || '';
+    const checkedMap = ui.essayRubricChecked[topic.id] || {};
+    const checkedCount = topic.rubric.filter((_, idx) => checkedMap[idx]).length;
+    const scorePct = topic.rubric.length ? Math.round((checkedCount * 100) / topic.rubric.length) : 0;
+
+    return `
+      <div class="chips-scroll">
+        ${ESSAY_TOPICS.map((t) => `
+          <button class="chip essay-practice-topic-chip ${topic.id === t.id ? 'selected' : ''}" data-topic="${t.id}">
+            Câu ${t.id}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill" style="background:var(--primary-container);color:var(--primary);">${escapeHtml(topic.chapter)}</span>
+          <button class="btn btn-outline" id="btn-essay-random-draw" style="min-height:34px;padding:4px 10px;font-size:12px;">
+            Bốc đề ngẫu nhiên
+          </button>
+        </div>
+        <div class="h-title" style="font-size:16px;line-height:1.45;">${escapeHtml(topic.title)}</div>
+
+        <textarea id="essay-draft-input" class="essay-textarea" placeholder="Tự gõ dàn ý hoặc bài làm của bạn tại đây (tự động lưu trên trình duyệt)...">${escapeHtml(draft)}</textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-essay-toggle-rubric" style="flex:1;">
+            ${ui.essayShowRubric ? 'Ẩn đáp án & bảng chấm điểm' : 'Đối chiếu Đáp án & Chấm dàn ý'}
+          </button>
+          <button class="btn btn-outline" id="btn-essay-clear-draft">Xóa nháp</button>
+        </div>
+
+        ${ui.essayShowRubric ? `
+          <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-weight:800;font-size:14px;color:var(--primary);">Tự chấm các ý đã nêu đủ</span>
+              <span class="mono" style="font-weight:800;color:${scorePct >= 80 ? 'var(--emerald-dark)' : 'var(--gold-dark)'};">${checkedCount}/${topic.rubric.length} ý (${scorePct}%)</span>
+            </div>
+            ${topic.rubric.map((r, idx) => `
+              <label class="rubric-item">
+                <input type="checkbox" class="essay-rubric-check" data-topic="${topic.id}" data-idx="${idx}" ${checkedMap[idx] ? 'checked' : ''} />
+                <span>${escapeHtml(r)}</span>
+              </label>
+            `).join('')}
+
+            <div style="margin-top:4px;font-weight:800;font-size:14px;color:var(--title-red);">Đáp án chuẩn hóa (Giáo trình 2026):</div>
+            ${topic.sections.map((sec) => `
+              <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:5px;">
+                <div style="font-weight:700;font-size:13px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
+                ${sec.bullets.map((b) => `<div style="font-size:12.5px;line-height:1.5;">${escapeHtml(b)}</div>`).join('')}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderEssay() {
+    const ep = store.essayProgress;
+    const modes = [
+      { id: 'outline', label: 'Đề cương 8 câu' },
+      { id: 'flashcard', label: 'Thẻ ghi nhớ' },
+      { id: 'cloze', label: 'Điền từ khóa' },
+      { id: 'practice', label: 'Tự luyện viết' }
+    ];
+
+    let bodyHtml = '';
+    if (ui.essayMode === 'outline') bodyHtml = renderEssayOutlineMode(ep);
+    else if (ui.essayMode === 'flashcard') bodyHtml = renderEssayFlashcardMode(ep);
+    else if (ui.essayMode === 'cloze') bodyHtml = renderEssayClozeMode(ep);
+    else if (ui.essayMode === 'practice') bodyHtml = renderEssayPracticeMode(ep);
+
+    return `
+      <div class="page-container">
+        <div class="section-header-row">
+          <div>
+            <h2 class="h-title" style="font-size:24px;">Ôn luyện Tự luận</h2>
+            <div style="font-size:12.5px;color:var(--on-surface-muted);margin-top:2px;">
+              8 câu trọng tâm chuẩn hóa theo Giáo trình Triết học Mác – Lênin (Năm 2026)
+            </div>
+          </div>
+        </div>
+
+        <div class="essay-mode-tabs">
+          ${modes.map((m) => `
+            <button class="essay-mode-btn ${ui.essayMode === m.id ? 'active' : ''}" data-essay-mode="${m.id}">
+              <span>${escapeHtml(m.label)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        ${bodyHtml}
       </div>
     `;
   }
@@ -1825,13 +2152,22 @@
           </div>
           <div class="field-group">
             <label class="field-label" for="set-faculty">Khoa / Bộ môn *</label>
-            <input id="set-faculty" class="input-box" type="text" value="${escapeHtml(p.faculty)}" placeholder="VD: Khoa Công nghệ thông tin" />
+            <select id="set-faculty" class="input-box">
+              <option value="" ${!p.faculty ? 'selected' : ''}>-- Chọn Khoa / Bộ môn --</option>
+              ${FACULTY_OPTIONS.map((fac) => `
+                <option value="${escapeHtml(fac)}" ${fac === p.faculty ? 'selected' : ''}>${escapeHtml(fac)}</option>
+              `).join('')}
+            </select>
           </div>
           <div class="field-group">
             <label class="field-label" for="set-class">Lớp *</label>
             <input id="set-class" class="input-box" type="text" placeholder="VD: DH11TT03A" value="${escapeHtml(p.className)}" />
           </div>
           <button class="btn btn-primary" id="btn-save-profile" style="width:100%;">Lưu thông tin cá nhân</button>
+          <div class="local-privacy-note">
+            <span style="color:var(--primary);display:inline-flex;flex-shrink:0;margin-top:1px;">${svgIcon('lock', 16)}</span>
+            <span>Dữ liệu chỉ lưu cục bộ trên trình duyệt của bạn để tự động ghi nhớ cho các lần truy cập sau, hoàn toàn bảo mật và không cần đăng nhập.</span>
+          </div>
         </div>
 
         <!-- Mode Config -->
@@ -1939,7 +2275,7 @@
 
         <!-- Footer -->
         <div class="card" style="text-align:center;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.5.3</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.5.4</div>
           <div style="font-size:12.5px;font-weight:600;">Ứng dụng nội bộ được phát triển bởi:</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--on-surface-muted);">
             <span>Phiên bản Android:</span>
@@ -2115,7 +2451,7 @@
                     ${a.isCorrect ? 'Chính xác!' : 'Chưa chính xác'} — Giải thích chuẩn giáo trình
                   </div>
                   <div style="font-size:13.5px;line-height:1.5;color:var(--on-surface);">
-                    ${escapeHtml(q.explanation)}
+                    ${renderExplanationHtml(q.explanation)}
                   </div>
                 </div>
               ` : ''}
@@ -2214,8 +2550,9 @@
                 <div style="font-weight:600;font-size:14.5px;">${escapeHtml(q.question)}</div>
                 ${!rec.isCorrect && selText !== null ? `<div style="font-size:13px;color:var(--wrong);">Bạn chọn: ${escapeHtml(selText)}</div>` : ''}
                 <div style="font-size:13px;font-weight:600;color:var(--emerald-dark);">Đáp án đúng: ${escapeHtml(corrText)}</div>
-                <div style="font-size:12.5px;padding:9px 11px;border-radius:10px;background:var(--surface-variant);">
-                  Giải thích: ${escapeHtml(q.explanation)}
+                <div style="font-size:12.5px;padding:9px 11px;border-radius:10px;background:var(--surface-variant);line-height:1.45;">
+                  <span style="font-weight:700;">Giải thích:</span>
+                  ${renderExplanationHtml(q.explanation)}
                 </div>
               </div>
             `;
@@ -2230,6 +2567,7 @@
   // =========================================================================
   const NAV_ITEMS = [
     { id: 'home', label: 'Ôn luyện', icon: 'home' },
+    { id: 'essay', label: 'Tự luận', icon: 'essay' },
     { id: 'stats', label: 'Tiến độ', icon: 'stats' },
     { id: 'settings', label: 'Cài đặt', icon: 'settings' }
   ];
@@ -2258,6 +2596,7 @@
     const stats = computeStats();
     let pageHtml = '';
     if (ui.route === 'home') pageHtml = renderHome(stats);
+    else if (ui.route === 'essay') pageHtml = renderEssay();
     else if (ui.route === 'stats') pageHtml = renderStats(stats);
     else if (ui.route === 'settings') pageHtml = renderSettings();
 
@@ -2286,6 +2625,7 @@
     });
 
     if (ui.route === 'home') bindHomeEvents(stats);
+    else if (ui.route === 'essay') bindEssayEvents();
     else if (ui.route === 'stats') bindStatsEvents();
     else if (ui.route === 'settings') bindSettingsEvents();
   }
@@ -2417,6 +2757,216 @@
       const unitId = Number(btn.dataset.unitId);
       const unit = CHAPTER_UNITS.find((u) => u.id === unitId);
       if (unit) btn.addEventListener('click', () => startQuiz('TOPIC_PRACTICE', unit.chapterId, 80, unit.id));
+    });
+  }
+
+  function bindEssayEvents() {
+    document.querySelectorAll('.essay-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.essayMode = btn.dataset.essayMode;
+        render();
+      });
+    });
+
+    // Outline mode
+    document.querySelectorAll('.essay-topic-header').forEach((hdr) => {
+      hdr.addEventListener('click', () => {
+        const id = Number(hdr.dataset.topicId);
+        ui.essayExpandedId = ui.essayExpandedId === id ? null : id;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.essay-toggle-master-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.topicId);
+        const list = store.essayProgress.masteredTopics;
+        if (list.includes(id)) {
+          store.essayProgress.masteredTopics = list.filter((x) => x !== id);
+        } else {
+          store.essayProgress.masteredTopics = [...list, id];
+        }
+        saveStore();
+        render();
+      });
+    });
+
+    document.querySelectorAll('.essay-go-practice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.essayPracticeId = Number(btn.dataset.topicId);
+        ui.essayMode = 'practice';
+        ui.essayShowRubric = false;
+        render();
+      });
+    });
+
+    // Flashcard mode
+    document.querySelectorAll('.essay-fc-topic-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.essayFlashTopicId = Number(btn.dataset.topic);
+        ui.essayFlashIdx = 0;
+        ui.essayFlashFlipped = false;
+        render();
+      });
+    });
+
+    document.getElementById('essay-flashcard-box')?.addEventListener('click', () => {
+      ui.essayFlashFlipped = !ui.essayFlashFlipped;
+      render();
+    });
+
+    document.getElementById('btn-fc-prev')?.addEventListener('click', () => {
+      const cards = getFilteredEssayFlashcards();
+      if (!cards.length) return;
+      ui.essayFlashIdx = (ui.essayFlashIdx - 1 + cards.length) % cards.length;
+      ui.essayFlashFlipped = false;
+      render();
+    });
+
+    document.getElementById('btn-fc-next')?.addEventListener('click', () => {
+      const cards = getFilteredEssayFlashcards();
+      if (!cards.length) return;
+      ui.essayFlashIdx = (ui.essayFlashIdx + 1) % cards.length;
+      ui.essayFlashFlipped = false;
+      render();
+    });
+
+    document.getElementById('btn-fc-random')?.addEventListener('click', () => {
+      const cards = getFilteredEssayFlashcards();
+      if (!cards.length) return;
+      ui.essayFlashIdx = Math.floor(Math.random() * cards.length);
+      ui.essayFlashFlipped = false;
+      render();
+    });
+
+    document.getElementById('btn-fc-toggle-remember')?.addEventListener('click', (e) => {
+      const id = Number(e.currentTarget.dataset.cardId);
+      const list = store.essayProgress.rememberedCards;
+      if (list.includes(id)) {
+        store.essayProgress.rememberedCards = list.filter((x) => x !== id);
+      } else {
+        store.essayProgress.rememberedCards = [...list, id];
+      }
+      saveStore();
+      render();
+    });
+
+    // Cloze mode
+    const currentCloze = ESSAY_CLOZE[Math.max(0, Math.min(ui.essayClozeIdx, ESSAY_CLOZE.length - 1))];
+    document.querySelectorAll('.cloze-word-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!currentCloze) return;
+        const word = btn.dataset.word;
+        const totalBlanks = currentCloze.answers.length;
+        const nextBlanks = [...ui.essayClozeBlanks];
+        let targetIdx = -1;
+        for (let i = 0; i < totalBlanks; i++) {
+          if (!nextBlanks[i]) {
+            targetIdx = i;
+            break;
+          }
+        }
+        if (targetIdx === -1) return;
+        nextBlanks[targetIdx] = word;
+        ui.essayClozeBlanks = nextBlanks;
+        ui.essayClozeChecked = false;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.cloze-blank').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.blankIdx);
+        const nextBlanks = [...ui.essayClozeBlanks];
+        nextBlanks[idx] = '';
+        ui.essayClozeBlanks = nextBlanks;
+        ui.essayClozeChecked = false;
+        render();
+      });
+    });
+
+    document.getElementById('btn-cloze-check')?.addEventListener('click', () => {
+      if (!currentCloze) return;
+      ui.essayClozeChecked = true;
+      const allCorrect = currentCloze.answers.every((ans, idx) => ui.essayClozeBlanks[idx] === ans);
+      if (allCorrect) {
+        if (!store.essayProgress.completedCloze.includes(currentCloze.id)) {
+          store.essayProgress.completedCloze = [...store.essayProgress.completedCloze, currentCloze.id];
+          saveStore();
+        }
+        showToast('Chính xác hoàn toàn!');
+      } else {
+        showToast('Một số chỗ trống chưa chính xác, hãy xem gợi ý bên dưới');
+      }
+      render();
+    });
+
+    document.getElementById('btn-cloze-reset')?.addEventListener('click', () => {
+      ui.essayClozeBlanks = [];
+      ui.essayClozeChecked = false;
+      render();
+    });
+
+    document.getElementById('btn-cloze-prev')?.addEventListener('click', () => {
+      if (!ESSAY_CLOZE.length) return;
+      ui.essayClozeIdx = (ui.essayClozeIdx - 1 + ESSAY_CLOZE.length) % ESSAY_CLOZE.length;
+      ui.essayClozeBlanks = [];
+      ui.essayClozeChecked = false;
+      render();
+    });
+
+    document.getElementById('btn-cloze-next')?.addEventListener('click', () => {
+      if (!ESSAY_CLOZE.length) return;
+      ui.essayClozeIdx = (ui.essayClozeIdx + 1) % ESSAY_CLOZE.length;
+      ui.essayClozeBlanks = [];
+      ui.essayClozeChecked = false;
+      render();
+    });
+
+    // Practice writing & rubric mode
+    document.querySelectorAll('.essay-practice-topic-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.essayPracticeId = Number(btn.dataset.topic);
+        ui.essayShowRubric = false;
+        render();
+      });
+    });
+
+    document.getElementById('btn-essay-random-draw')?.addEventListener('click', () => {
+      if (!ESSAY_TOPICS.length) return;
+      const picked = ESSAY_TOPICS[Math.floor(Math.random() * ESSAY_TOPICS.length)];
+      ui.essayPracticeId = picked.id;
+      ui.essayShowRubric = false;
+      render();
+      showToast(`Đã bốc ngẫu nhiên Câu ${picked.id}`);
+    });
+
+    document.getElementById('essay-draft-input')?.addEventListener('input', (e) => {
+      store.essayProgress.drafts[ui.essayPracticeId] = e.target.value;
+      saveStore();
+    });
+
+    document.getElementById('btn-essay-toggle-rubric')?.addEventListener('click', () => {
+      ui.essayShowRubric = !ui.essayShowRubric;
+      render();
+    });
+
+    document.getElementById('btn-essay-clear-draft')?.addEventListener('click', () => {
+      store.essayProgress.drafts[ui.essayPracticeId] = '';
+      ui.essayRubricChecked[ui.essayPracticeId] = {};
+      saveStore();
+      render();
+      showToast('Đã xóa bài nháp');
+    });
+
+    document.querySelectorAll('.essay-rubric-check').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const topicId = Number(chk.dataset.topic);
+        const idx = Number(chk.dataset.idx);
+        const prev = ui.essayRubricChecked[topicId] || {};
+        ui.essayRubricChecked[topicId] = { ...prev, [idx]: chk.checked };
+        render();
+      });
     });
   }
 

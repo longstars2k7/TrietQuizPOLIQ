@@ -1148,3 +1148,157 @@ body[data-theme="dark"] .question-stage-card {
   font-weight: 600;
   box-shadow: var(--shadow-md);
 }
+
+
+/* Local privacy note & explanation source */
+.local-privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-variant);
+  color: var(--on-surface-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.explanation-source {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(185, 166, 219, 0.45);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Essay Review (Ôn luyện Tự luận) */
+.essay-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .essay-mode-tabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.essay-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: all 0.16s ease;
+}
+
+.essay-mode-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.essay-flashcard {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 20px;
+  border-radius: 22px;
+  border: 2px solid var(--lavender);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.essay-flashcard.flipped {
+  background: var(--quote-bg);
+  border-color: var(--gold);
+}
+
+.cloze-paragraph {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--on-surface);
+}
+
+.cloze-blank {
+  display: inline-flex;
+  align-items: center;
+  min-width: 96px;
+  padding: 2px 10px;
+  margin: 2px 4px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--primary);
+  background: var(--primary-container);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+
+.cloze-blank.correct {
+  border-style: solid;
+  border-color: var(--emerald);
+  background: rgba(0, 196, 125, 0.16);
+  color: var(--emerald-dark);
+}
+
+.cloze-blank.wrong {
+  border-style: solid;
+  border-color: var(--wrong);
+  background: rgba(225, 45, 72, 0.14);
+  color: var(--wrong);
+}
+
+.essay-textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.essay-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.rubric-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-variant);
+  cursor: pointer;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.rubric-item input[type="checkbox"] {
+  margin-top: 3px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--emerald-dark);
+  flex-shrink: 0;
+}
