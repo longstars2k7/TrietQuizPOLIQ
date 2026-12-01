@@ -2181,7 +2181,6 @@
                 ${unlocked ? `Đã đạt ${accPct}% (≥ 50%) — Đáp án tự luận đã được mở khóa!` : `Chưa đủ 50% (${accPct}%) để mở khóa`}
               </span>
               <h2 class="h-display" style="font-size:21px;color:var(--primary);line-height:1.35;">${escapeHtml(ea.topicTitle)}</h2>
-              ${unlocked ? `<div style="font-size:12px;font-style:italic;color:var(--on-surface-muted);">Đáp án mang tính tham khảo.</div>` : ''}
 
               ${renderMasteryRingSvg(
                 accPct / 100,
@@ -2775,7 +2774,7 @@
               <div class="mode-icon-box" style="width:38px;height:38px;background:var(--primary-container);color:var(--primary);">${svgIcon('flag', 20)}</div>
               <div>
                 <div class="h-title" style="font-size:17px;">Mục tiêu học tập</div>
-                <div style="font-size:12px;color:var(--on-surface-muted);">Tính khi làm bài trong các chế độ ôn luyện</div>
+                <div style="font-size:12px;color:var(--on-surface-muted);">Tính khi làm bài Ôn luyện &amp; học phần Tự luận</div>
               </div>
             </div>
             <span class="pill" id="goal-status-badge" style="background:${goalDone ? 'rgba(0,196,125,0.15)' : 'var(--primary-container)'};color:${goalDone ? 'var(--emerald-dark)' : 'var(--primary)'};">
@@ -3171,7 +3170,7 @@
 
         <!-- Footer -->
         <div class="card" style="text-align:center;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.5.6</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.6.0</div>
           <div style="font-size:12.5px;font-weight:600;">Ứng dụng nội bộ được phát triển bởi:</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--on-surface-muted);">
             <span>Phiên bản Android:</span>
@@ -4497,6 +4496,8 @@
   let reminderTicks = 0;
   function isActivelyStudying() {
     if (!ui.splashDone || !store.profile.isOnboarded || document.hidden) return false;
+    if (ui.route === 'essay') return true;
+    if (ui.route === 'essayArena' && ui.essayArena && !ui.essayArena.isFinished) return true;
     if (
       ui.route === 'arena' &&
       ui.arena &&
