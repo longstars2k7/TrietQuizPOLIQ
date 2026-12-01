@@ -1056,5 +1056,139 @@ window.TRIET_ESSAY_QUIZ = [
     answers: ['tinh thần', 'tồn tại xã hội'],
     hint: 'Gợi ý: tinh thần | tồn tại xã hội',
     explanation: 'YTXH là mặt tinh thần của đời sống xã hội, nảy sinh từ tồn tại xã hội và phản ánh tồn tại xã hội.'
+  },
+  // Extra questions for Câu 2..Câu 8 (ensuring >= 12 questions per topic)
+  {
+    id: 210, topicId: 2, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn các yêu cầu của Nguyên tắc toàn diện khi nghiên cứu sự vật, hiện tượng:',
+    options: ['Đặt đối tượng trong chỉnh thể thống nhất các mặt, các mối liên hệ', 'Rút ra các mặt, mối liên hệ tất yếu, bản chất', 'Xem xét đối tượng trong mối liên hệ với đối tượng khác và môi trường xung quanh', 'Chỉ xem xét một khía cạnh bề ngoài để kết luận nhanh'],
+    correctIndices: [0, 1, 2],
+    explanation: 'Nguyên tắc toàn diện đòi hỏi xem xét chỉnh thể thống nhất, rút ra bản chất và đặt trong môi trường xung quanh.'
+  },
+  {
+    id: 211, topicId: 2, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Tính đa dạng, phong phú của mối liên hệ nghĩa là các mối liên hệ khác nhau giữ vai trò giống hệt nhau trong mọi điều kiện."',
+    correctBool: false,
+    explanation: 'SAI. Các mối liên hệ khác nhau (bên trong/bên ngoài, chủ yếu/thứ yếu...) giữ vai trò khác nhau tùy điều kiện cụ thể.'
+  },
+  {
+    id: 212, topicId: 2, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Chủ nghĩa chiết trung mắc sai lầm gì khi vận dụng mối liên hệ?',
+    options: ['Lắp ghép vô nguyên tắc các mối liên hệ, không phân biệt cái bản chất và thứ yếu', 'Chỉ nhìn nhận sự vật ở trạng thái vận động', 'Tuyệt đối hóa nguyên tắc lịch sử – cụ thể', 'Luôn tìm ra đúng mâu thuẫn cơ bản'],
+    correctIndex: 0,
+    explanation: 'Chủ nghĩa chiết trung lắp ghép vô nguyên tắc các mặt rời rạc mà không rút ra được mối liên hệ bản chất.'
+  },
+  {
+    id: 311, topicId: 3, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện ví dụ minh họa Quy luật Lượng – Chất:',
+    template: 'Nước ở áp suất chuẩn từ 0°C đến 100°C là {{0}}; tại 0°C và 100°C là {{1}}; sự chuyển thể lỏng–rắn hoặc lỏng–hơi là {{2}}.',
+    answers: ['độ', 'điểm nút', 'bước nhảy'],
+    explanation: 'Đây là ví dụ kinh điển về Độ, Điểm nút và Bước nhảy.'
+  },
+  {
+    id: 312, topicId: 3, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Trong Quy luật Lượng – Chất, chỉ có lượng đổi mới làm chất đổi, chứ chất mới ra đời không tác động trở lại lượng."',
+    correctBool: false,
+    explanation: 'SAI. Chất mới ra đời tác động trở lại làm thay đổi kết cấu, quy mô, trình độ, nhịp điệu vận động của lượng.'
+  },
+  {
+    id: 410, topicId: 4, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Bệnh kinh nghiệm mắc phải sai lầm nào trong mối quan hệ giữa thực tiễn và lý luận?',
+    options: ['Tuyệt đối hóa kinh nghiệm vụn vặt, coi thường lý luận khoa học', 'Áp dụng lý luận máy móc, xa rời thực tiễn', 'Luôn tổng kết thực tiễn để bổ sung lý luận', 'Kết hợp chặt chẽ học đi đôi với hành'],
+    correctIndex: 0,
+    explanation: 'Bệnh kinh nghiệm coi thường lý luận khoa học, chỉ dựa vào kinh nghiệm rời rạc.'
+  },
+  {
+    id: 411, topicId: 4, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện 3 hình thức cơ bản của thực tiễn:',
+    template: '3 hình thức gồm: hoạt động {{0}}, hoạt động {{1}} và hoạt động {{2}}.',
+    answers: ['sản xuất vật chất', 'chính trị – xã hội', 'thực nghiệm khoa học'],
+    explanation: '3 hình thức cơ bản của thực tiễn là sản xuất vật chất, chính trị–xã hội và thực nghiệm khoa học.'
+  },
+  {
+    id: 412, topicId: 4, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Hoạt động thực nghiệm khoa học ngày càng có vai trò quan trọng trong thời đại cách mạng khoa học – công nghệ."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Thực nghiệm khoa học là hình thức đặc biệt của thực tiễn ngày càng giữ vai trò then chốt.'
+  },
+  {
+    id: 510, topicId: 5, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Khi cơ sở hạ tầng biến đổi căn bản thì kiến trúc thượng tầng sẽ như thế nào?',
+    options: ['Giữ nguyên bất biến vĩnh viễn', 'Sớm muộn cũng biến đổi theo tương ứng', 'Biến đổi trước rồi mới tạo ra CSHT', 'Hoàn toàn không chịu ảnh hưởng'],
+    correctIndex: 1,
+    explanation: 'CSHT quyết định KTTT: khi CSHT biến đổi căn bản thì KTTT sớm muộn cũng biến đổi theo.'
+  },
+  {
+    id: 511, topicId: 5, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn các biểu hiện của sự tác động trở lại của KTTT đối với CSHT:',
+    options: ['Bảo vệ, duy trì, củng cố CSHT đã sinh ra nó', 'Thúc đẩy kinh tế phát triển nếu tác động cùng chiều quy luật kinh tế', 'Kìm hãm kinh tế nếu tác động ngược chiều quy luật kinh tế', 'Xóa bỏ hoàn toàn vai trò của lực lượng sản xuất'],
+    correctIndices: [0, 1, 2],
+    explanation: 'KTTT bảo vệ CSHT và có thể thúc đẩy hoặc kìm hãm CSHT tùy theo chiều hướng tác động.'
+  },
+  {
+    id: 512, topicId: 5, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Tuyệt đối hóa kinh tế và coi nhẹ chính trị là biểu hiện của chủ nghĩa duy vật tầm thường."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Cần kết hợp đúng đắn giữa kinh tế và chính trị.'
+  },
+  {
+    id: 610, topicId: 6, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện ý nghĩa liên hệ thực tiễn của Câu 6:',
+    template: 'Giữ gìn bản sắc {{0}} dân tộc và tăng cường khối {{1}} 54 dân tộc Việt Nam.',
+    answers: ['văn hóa', 'đại đoàn kết'],
+    explanation: 'Liên hệ thực tiễn nhấn mạnh giữ gìn bản sắc văn hóa và khối đại đoàn kết 54 dân tộc.'
+  },
+  {
+    id: 611, topicId: 6, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Dân tộc theo nghĩa rộng không cần có chung một nhà nước và pháp luật thống nhất."',
+    correctBool: false,
+    explanation: 'SAI. Có một nhà nước và pháp luật thống nhất là một trong 5 đặc trưng cơ bản của quốc gia – dân tộc.'
+  },
+  {
+    id: 612, topicId: 6, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Ở Việt Nam, cụm từ "54 dân tộc anh em" dùng khái niệm dân tộc theo nghĩa nào?',
+    options: ['Nghĩa rộng (quốc gia – dân tộc)', 'Nghĩa hẹp (cộng đồng tộc người)', 'Chỉ các công dân sinh sống ở nước ngoài', 'Chỉ các giai cấp lao động'],
+    correctIndex: 1,
+    explanation: '54 dân tộc anh em là cách hiểu theo nghĩa hẹp (cộng đồng tộc người).'
+  },
+  {
+    id: 710, topicId: 7, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Trong 2 chức năng đối nội và đối ngoại của nhà nước, chức năng nào giữ vai trò chủ yếu trong việc duy trì trật tự và phát triển đất nước?',
+    options: ['Chức năng đối nội', 'Chức năng đối ngoại', 'Cả hai đều không cần thiết', 'Chỉ chức năng thu thuế'],
+    correctIndex: 0,
+    explanation: 'Chức năng đối nội là chủ yếu trong việc duy trì trật tự và phát triển đất nước; đối ngoại hỗ trợ và gắn kết hữu cơ.'
+  },
+  {
+    id: 711, topicId: 7, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện 3 đặc trưng cơ bản của nhà nước:',
+    template: 'Nhà nước quản lý cư dân theo {{0}}; có bộ máy quyền lực {{1}}; và có hệ thống {{2}}.',
+    answers: ['lãnh thổ', 'cưỡng chế', 'thuế khóa'],
+    explanation: '3 đặc trưng: quản lý cư dân trên lãnh thổ, bộ máy cưỡng chế chuyên nghiệp và hệ thống thuế khóa.'
+  },
+  {
+    id: 712, topicId: 7, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Nhà nước ra đời nhằm quản lý cư dân hoàn toàn dựa theo quan hệ huyết thống như thị tộc, bộ lạc."',
+    correctBool: false,
+    explanation: 'SAI. Nhà nước quản lý cư dân theo đơn vị hành chính lãnh thổ, không theo huyết thống.'
+  },
+  {
+    id: 810, topicId: 8, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Khả năng "vượt trước" của ý thức xã hội thường biểu hiện rõ nhất ở loại tư tưởng nào?',
+    options: ['Tư tưởng khoa học tiên tiến phản ánh đúng quy luật khách quan', 'Tâm lý bảo thủ, thói quen cũ', 'Định kiến lạc hậu của quá khứ', 'Sự sao chép máy móc'],
+    correctIndex: 0,
+    explanation: 'Tư tưởng khoa học tiên tiến có thể dự báo tương lai nhờ phản ánh đúng quy luật khách quan.'
+  },
+  {
+    id: 811, topicId: 8, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn các hình thái ý thức xã hội có sự tác động qua lại lẫn nhau:',
+    options: ['Ý thức chính trị và pháp quyền', 'Ý thức đạo đức và nghệ thuật', 'Ý thức khoa học, tôn giáo và triết học', 'Điều kiện địa lý và mật độ dân số'],
+    correctIndices: [0, 1, 2],
+    explanation: 'Các hình thái YTXH (chính trị, pháp quyền, đạo đức, khoa học, nghệ thuật, tôn giáo, triết học) luôn tác động qua lại lẫn nhau.'
+  },
+  {
+    id: 812, topicId: 8, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Tính kế thừa của ý thức xã hội nghĩa là tiếp thu có chọn lọc di sản tư tưởng của các thời đại trước."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Ý thức xã hội luôn có tính kế thừa trong quá trình phát triển.'
   }
 ];

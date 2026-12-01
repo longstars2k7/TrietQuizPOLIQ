@@ -164,6 +164,7 @@
         completedCloze: [],
         quizCorrectIds: [],
         topicSessions: {},
+        lastAskedIds: {},
         drafts: {}
       }
     };
@@ -204,6 +205,7 @@
           completedCloze: Array.isArray(parsed.essayProgress?.completedCloze) ? parsed.essayProgress.completedCloze : [],
           quizCorrectIds: Array.isArray(parsed.essayProgress?.quizCorrectIds) ? parsed.essayProgress.quizCorrectIds : [],
           topicSessions: parsed.essayProgress?.topicSessions && typeof parsed.essayProgress.topicSessions === 'object' ? parsed.essayProgress.topicSessions : {},
+          lastAskedIds: parsed.essayProgress?.lastAskedIds && typeof parsed.essayProgress.lastAskedIds === 'object' ? parsed.essayProgress.lastAskedIds : {},
           drafts: parsed.essayProgress?.drafts && typeof parsed.essayProgress.drafts === 'object' ? parsed.essayProgress.drafts : {}
         }
       };
@@ -1662,7 +1664,7 @@
         const corr = checked && q.correctIndices.includes(idx);
         return `
           <label class="rubric-item" style="${corr ? 'border:1.5px solid var(--emerald);background:rgba(0,196,125,0.12);' : ''}">
-            <input type="checkbox" class="eq-mr-chk" data-qid="${q.id}" data-idx="${idx}" ${sel ? 'checked' : ''} />
+            <input type="checkbox" class="eq-mr-chk" data-qid="${q.id}" data-idx="${idx}" ${sel ? 'checked' : ''} ${checked ? 'disabled' : ''} />
             <span>${escapeHtml(opt)}</span>
           </label>
         `;
@@ -1670,8 +1672,8 @@
     } else if (q.type === 'true_false') {
       bodyHtml = `
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
-          <button type="button" class="btn ${ans === true ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="true">Đúng</button>
-          <button type="button" class="btn ${ans === false ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="false">Sai</button>
+          <button type="button" class="btn ${ans === true ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="true" ${checked ? 'disabled' : ''}>Đúng</button>
+          <button type="button" class="btn ${ans === false ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="false" ${checked ? 'disabled' : ''}>Sai</button>
         </div>
       `;
     } else if (q.type === 'crossword_short') {
@@ -1687,7 +1689,7 @@
             const typed = userChars[idx] || '';
             const val = isHint ? ch : (typed === ' ' ? '' : typed);
             const cls = isHint ? 'cw-cell-input hint' : val ? 'cw-cell-input filled' : 'cw-cell-input';
-            return `<input type="text" maxlength="1" class="${cls}" data-qid="${q.id}" data-cidx="${idx}" value="${escapeHtml(val)}" ${isHint ? 'readonly tabindex="-1"' : ''} aria-label="Ô chữ ${idx + 1}" />`;
+            return `<input type="text" maxlength="1" class="${cls}" data-qid="${q.id}" data-cidx="${idx}" value="${escapeHtml(val)}" ${isHint || checked ? 'readonly tabindex="-1"' : ''} aria-label="Ô chữ ${idx + 1}" />`;
           }).join('')}
         </div>
         <div style="font-size:12px;color:var(--on-surface-muted);">
@@ -1701,15 +1703,15 @@
             <div class="seq-item" style="${checked ? (itemIdx === pos ? 'border-color:var(--emerald);background:rgba(0,196,125,0.12);' : 'border-color:var(--wrong);background:rgba(225,45,72,0.1);') : ''}">
               <span><strong class="mono">${pos + 1}.</strong> ${escapeHtml(q.items[itemIdx])}</span>
               <div class="seq-controls">
-                <button type="button" class="seq-btn eq-seq-up" data-qid="${q.id}" data-pos="${pos}" ${pos === 0 ? 'disabled' : ''}>↑</button>
-                <button type="button" class="seq-btn eq-seq-down" data-qid="${q.id}" data-pos="${pos}" ${pos === ans.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="seq-btn eq-seq-up" data-qid="${q.id}" data-pos="${pos}" ${checked || pos === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="seq-btn eq-seq-down" data-qid="${q.id}" data-pos="${pos}" ${checked || pos === ans.length - 1 ? 'disabled' : ''}>↓</button>
               </div>
             </div>
           `).join('')}
         </div>
       `;
     } else if (q.type === 'matching') {
-      const rightOptions = q.pairs.map((p) => p.right);
+      const rightOptions = Array.isArray(q.shuffledRights) ? q.shuffledRights : q.pairs.map((p) => p.right);
       bodyHtml = `
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${q.pairs.map((p, idx) => {
@@ -1718,7 +1720,7 @@
             return `
               <div class="match-row" style="${checked ? (ok ? 'border:1.5px solid var(--emerald);' : 'border:1.5px solid var(--wrong);') : ''}">
                 <div style="font-weight:700;font-size:13px;">${escapeHtml(p.left)}</div>
-                <select class="input-box eq-match-sel" data-qid="${q.id}" data-idx="${idx}" style="min-height:38px;padding:6px 10px;font-size:12.5px;">
+                <select class="input-box eq-match-sel" data-qid="${q.id}" data-idx="${idx}" style="min-height:38px;padding:6px 10px;font-size:12.5px;" ${checked ? 'disabled' : ''}>
                   <option value="">-- Chọn nội dung tương ứng --</option>
                   ${rightOptions.map((ro) => `<option value="${escapeHtml(ro)}" ${cur === ro ? 'selected' : ''}>${escapeHtml(ro)}</option>`).join('')}
                 </select>
@@ -1735,10 +1737,10 @@
         else {
           const bIdx = Number(parts[i]);
           const val = ans[bIdx] || '';
-          html += `<input type="text" class="inline-blank-input eq-fb-input" data-qid="${q.id}" data-bidx="${bIdx}" placeholder="(${bIdx + 1})..." value="${escapeHtml(val)}" />`;
+          html += `<input type="text" class="inline-blank-input eq-fb-input" data-qid="${q.id}" data-bidx="${bIdx}" placeholder="(${bIdx + 1})..." value="${escapeHtml(val)}" ${checked ? 'disabled' : ''} />`;
         }
       }
-      bodyHtml = `<div class="cloze-paragraph">${html}</div>${q.hint ? `<div style="font-size:12px;color:var(--on-surface-muted);">${escapeHtml(q.hint)}</div>` : ''}`;
+      bodyHtml = `<div class="cloze-paragraph">${html}</div>`;
     } else if (q.type === 'drag_words') {
       const parts = q.template.split(/\{\{(\d+)\}\}/g);
       let html = '';
@@ -1749,7 +1751,7 @@
           const chosen = ans[bIdx] || '';
           let cls = 'cloze-blank';
           if (checked) cls += chosen === q.answers[bIdx] ? ' correct' : ' wrong';
-          html += `<button type="button" class="${cls} eq-dw-blank" data-qid="${q.id}" data-bidx="${bIdx}">${escapeHtml(chosen || `(${bIdx + 1}) Thả/chọn từ`)}</button>`;
+          html += `<button type="button" class="${cls} eq-dw-blank" data-qid="${q.id}" data-bidx="${bIdx}" ${checked ? 'disabled' : ''}>${escapeHtml(chosen || `(${bIdx + 1}) Thả/chọn từ`)}</button>`;
         }
       }
       const used = new Set((ans || []).filter(Boolean));
@@ -1757,7 +1759,7 @@
         <div class="cloze-paragraph">${html}</div>
         <div style="font-size:12px;color:var(--on-surface-muted);">Kéo từ bên dưới thả vào ô trống hoặc chạm để điền tuần tự:</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          ${q.wordBank.map((w) => `<button type="button" draggable="true" class="chip eq-dw-word ${used.has(w) ? 'selected' : ''}" data-qid="${q.id}" data-word="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('')}
+          ${q.wordBank.map((w) => `<button type="button" draggable="${checked ? 'false' : 'true'}" class="chip eq-dw-word ${used.has(w) ? 'selected' : ''}" data-qid="${q.id}" data-word="${escapeHtml(w)}" ${checked ? 'disabled' : ''}>${escapeHtml(w)}</button>`).join('')}
         </div>
       `;
     }
@@ -1862,7 +1864,7 @@
             ${expanded && unlocked ? `
               <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;display:flex;flex-direction:column;gap:12px;">
                 <div style="padding:10px 12px;border-radius:12px;background:rgba(0,196,125,0.14);border:1.5px solid var(--emerald);color:var(--emerald-dark);font-weight:700;font-size:13px;">
-                  Đã đạt ${qs.pct}% (≥ 50%) — Đáp án tự luận hoàn chỉnh đã được mở khóa!
+                  Đã đạt ${qs.pct}% (≥ 50%) — Đáp án tự luận đã được mở khóa!
                 </div>
                 ${t.sections.map((sec) => `
                   <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
@@ -1870,6 +1872,9 @@
                     ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${escapeHtml(b)}</div>`).join('')}
                   </div>
                 `).join('')}
+                <div style="font-size:12px;font-style:italic;color:var(--on-surface-muted);text-align:right;">
+                  Đáp án mang tính tham khảo.
+                </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="flex:1;">
                     ${isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc câu này'}
@@ -1952,6 +1957,25 @@
       maxStreak: ea.maxStreak,
       sessionDurationSeconds: ea.sessionDurationSeconds
     };
+    store.sessions.unshift({
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      isEssaySession: true,
+      modeName: `Tự luận • Câu ${ea.topicId}`,
+      topicId: ea.topicId,
+      totalQuestions: ea.questions.length,
+      correctAnswers: correctCount,
+      score: correctCount * 100,
+      maxStreak: ea.maxStreak,
+      durationSeconds: ea.sessionDurationSeconds,
+      completedAt: Date.now(),
+      records: ea.records.map((r) => ({
+        essayQuestion: r.question,
+        userAnswer: r.userAnswer,
+        isCorrect: r.isCorrect,
+        timeSpentSeconds: r.timeSpentSeconds || 1
+      }))
+    });
+    if (store.sessions.length > 50) store.sessions.length = 50;
     saveStore();
     sound.updateBgm();
     sound.playSfx('celebration');
@@ -1959,11 +1983,32 @@
     launchFireworks();
   }
 
+  function prepareShuffledEssayQuestion(q) {
+    const clone = { ...q };
+    if (q.type === 'multiple_choice' && Array.isArray(q.options)) {
+      const tagged = q.options.map((text, idx) => ({ text, isCorr: idx === q.correctIndex }));
+      const shuffled = shuffleArray(tagged);
+      clone.options = shuffled.map((x) => x.text);
+      clone.correctIndex = shuffled.findIndex((x) => x.isCorr);
+    } else if (q.type === 'multiple_response' && Array.isArray(q.options)) {
+      const corrSet = new Set(q.correctIndices || []);
+      const tagged = q.options.map((text, idx) => ({ text, isCorr: corrSet.has(idx) }));
+      const shuffled = shuffleArray(tagged);
+      clone.options = shuffled.map((x) => x.text);
+      clone.correctIndices = shuffled.map((x, idx) => (x.isCorr ? idx : -1)).filter((x) => x >= 0);
+    } else if (q.type === 'matching' && Array.isArray(q.pairs)) {
+      clone.shuffledRights = shuffleArray(q.pairs.map((p) => p.right));
+    } else if (q.type === 'drag_words' && Array.isArray(q.wordBank)) {
+      clone.wordBank = shuffleArray(q.wordBank);
+    }
+    return clone;
+  }
+
   function startEssayUnlockArena(topicId, isReviewOnly = false) {
     clearEssayAutoNextTimer();
     const topic = ESSAY_TOPICS.find((t) => t.id === topicId);
-    const qs = ESSAY_QUIZ.filter((q) => q.topicId === topicId);
-    if (!topic || !qs.length) return;
+    const pool = ESSAY_QUIZ.filter((q) => q.topicId === topicId);
+    if (!topic || !pool.length) return;
 
     if (isReviewOnly) {
       const saved = store.essayProgress.topicSessions?.[topicId];
@@ -1971,8 +2016,8 @@
         ui.essayArena = {
           topicId,
           topicTitle: topic.title,
-          questions: qs,
-          currentIndex: qs.length - 1,
+          questions: saved.records.map((r) => r.question),
+          currentIndex: saved.records.length - 1,
           records: saved.records,
           correctCount: saved.correctCount,
           maxStreak: saved.maxStreak || 0,
@@ -1988,6 +2033,16 @@
         return;
       }
     }
+
+    const prevIds = new Set(store.essayProgress.lastAskedIds?.[topicId] || []);
+    const freshPool = shuffleArray(pool.filter((q) => !prevIds.has(q.id)));
+    const repeatPool = shuffleArray(pool.filter((q) => prevIds.has(q.id)));
+    const picked = [...freshPool, ...repeatPool].slice(0, 10);
+    const qs = shuffleArray(picked).map(prepareShuffledEssayQuestion);
+
+    store.essayProgress.lastAskedIds = store.essayProgress.lastAskedIds || {};
+    store.essayProgress.lastAskedIds[topicId] = qs.map((q) => q.id);
+    saveStore();
 
     qs.forEach((q) => {
       delete ui.essayQuizAnswers[q.id];
@@ -2123,9 +2178,10 @@
           <div class="arena-inner" style="padding-top:20px;">
             <div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
               <span class="pill" style="background:${unlocked ? 'rgba(0,196,125,0.16)' : 'rgba(217,139,0,0.16)'};color:${unlocked ? 'var(--emerald-dark)' : 'var(--gold-dark)'};">
-                ${unlocked ? 'Đã mở khóa Đáp án Tự luận!' : 'Hoàn thành phiên ôn luyện (Chưa đạt 50%)'}
+                ${unlocked ? `Đã đạt ${accPct}% (≥ 50%) — Đáp án tự luận đã được mở khóa!` : `Chưa đủ 50% (${accPct}%) để mở khóa`}
               </span>
               <h2 class="h-display" style="font-size:21px;color:var(--primary);line-height:1.35;">${escapeHtml(ea.topicTitle)}</h2>
+              ${unlocked ? `<div style="font-size:12px;font-style:italic;color:var(--on-surface-muted);">Đáp án mang tính tham khảo.</div>` : ''}
 
               ${renderMasteryRingSvg(
                 accPct / 100,
@@ -2200,10 +2256,10 @@
             <div class="progress-fill" style="width:${progressPct}%;background:var(--primary);"></div>
           </div>
 
-          <div class="question-stage-card" style="gap:14px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(185,166,219,0.28);">
+          <div class="question-stage-card" style="gap:16px;">
+            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:14px;margin-bottom:2px;border-bottom:1px solid rgba(185,166,219,0.28);">
               <span class="pill mono" style="background:var(--primary-container);color:var(--primary);">Mở khóa Câu ${ea.topicId}</span>
-              <span style="font-size:12px;font-weight:700;color:var(--on-surface-muted);flex:1;text-align:right;min-width:160px;">${escapeHtml(ea.topicTitle)}</span>
+              <div style="font-size:14px;font-weight:700;color:var(--on-surface);line-height:1.45;">${escapeHtml(ea.topicTitle)}</div>
             </div>
 
             ${renderSingleEssayQuizCardHtml(q, ep)}
@@ -3795,9 +3851,10 @@
   }
 
   function bindEssayQuestionControls() {
-    const findQ = (qid) => ESSAY_QUIZ.find((x) => x.id === Number(qid));
+    const findQ = (qid) => ui.essayArena?.questions?.find((x) => x.id === Number(qid)) || ESSAY_QUIZ.find((x) => x.id === Number(qid));
 
     const submitEssayQuestionAnswer = (qid) => {
+      if (ui.essayQuizChecked[qid]) return;
       const q = findQ(qid);
       if (!q) return;
       ui.essayQuizChecked[qid] = true;
@@ -4197,7 +4254,15 @@
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
-            ${recs.length === 0 ? `<div style="color:var(--on-surface-muted);font-size:13.5px;">Chưa có dữ liệu chi tiết từng câu.</div>` : recs.map((r) => {
+            ${recs.length === 0 ? `<div style="color:var(--on-surface-muted);font-size:13.5px;">Chưa có dữ liệu chi tiết từng câu.</div>` : recs.map((r, idx) => {
+              if (session.isEssaySession || r.essayQuestion) {
+                return renderEssayArenaReviewCard({
+                  question: r.essayQuestion,
+                  userAnswer: r.userAnswer,
+                  isCorrect: r.isCorrect,
+                  timeSpentSeconds: r.timeSpentSeconds
+                }, idx);
+              }
               const q = QUESTIONS_BY_ID[r.qId];
               if (!q) return '';
               return renderQuestionReviewCardHtml(q, r);
