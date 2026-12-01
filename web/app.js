@@ -126,6 +126,7 @@
         shuffleQuestions: true,
         shuffleOptions: true,
         autoShowExplanation: true,
+        autoNextEnabled: false,
         hapticFeedback: true,
         soundEnabled: true,
         themeMode: 1 // 0=System, 1=Light(default), 2=Dark
@@ -161,6 +162,7 @@
         masteredTopics: [],
         rememberedCards: [],
         completedCloze: [],
+        quizCorrectIds: [],
         drafts: {}
       }
     };
@@ -199,6 +201,7 @@
           masteredTopics: Array.isArray(parsed.essayProgress?.masteredTopics) ? parsed.essayProgress.masteredTopics : [],
           rememberedCards: Array.isArray(parsed.essayProgress?.rememberedCards) ? parsed.essayProgress.rememberedCards : [],
           completedCloze: Array.isArray(parsed.essayProgress?.completedCloze) ? parsed.essayProgress.completedCloze : [],
+          quizCorrectIds: Array.isArray(parsed.essayProgress?.quizCorrectIds) ? parsed.essayProgress.quizCorrectIds : [],
           drafts: parsed.essayProgress?.drafts && typeof parsed.essayProgress.drafts === 'object' ? parsed.essayProgress.drafts : {}
         }
       };
@@ -729,6 +732,37 @@
   // QUIZ ENGINE (Exact parity with QuizViewModel.kt)
   // =========================================================================
   let arenaTimerHandle = null;
+  let autoNextTimerHandle = null;
+
+  function clearAutoNextTimer() {
+    clearInterval(autoNextTimerHandle);
+    autoNextTimerHandle = null;
+    if (ui.arena) ui.arena.autoNextSeconds = 0;
+  }
+
+  function startAutoNextCountdownIfNeeded() {
+    clearAutoNextTimer();
+    const a = ui.arena;
+    if (!a || !a.isAnswered || a.isFinished || !store.settings.autoNextEnabled) return;
+    a.autoNextSeconds = 5;
+    autoNextTimerHandle = setInterval(() => {
+      const cur = ui.arena;
+      if (!cur || !cur.isAnswered || cur.isFinished || !store.settings.autoNextEnabled) {
+        clearAutoNextTimer();
+        return;
+      }
+      cur.autoNextSeconds -= 1;
+      if (cur.autoNextSeconds <= 0) {
+        clearAutoNextTimer();
+        nextArenaQuestion();
+      } else {
+        const pill = document.getElementById('btn-arena-autonext');
+        if (pill) pill.textContent = `Tự chuyển: ${cur.autoNextSeconds}s`;
+        const nextBtn = document.getElementById('btn-arena-next');
+        if (nextBtn) nextBtn.innerHTML = `Tiếp tục (${cur.autoNextSeconds}s) ${svgIcon('arrowRight', 18)}`;
+      }
+    }, 1000);
+  }
 
   function buildDisplayOptions(question) {
     const labels = ['A', 'B', 'C', 'D'];
@@ -743,6 +777,7 @@
 
   function startQuiz(modeId, topicId = 0, masteryTargetPercent = 80, chapterUnitId = 0, sessionAttempt = 1) {
     clearInterval(arenaTimerHandle);
+    clearAutoNextTimer();
     ui.lastQuizRequest = { mode: modeId, topicId, masteryTargetPercent, chapterUnitId };
 
     let selected = [];
@@ -821,6 +856,7 @@
       terminatedByLeavingApp: false,
       sessionStartMillis: Date.now(),
       questionStartedAt: Date.now(),
+      autoNextSeconds: 0,
       sessionDurationSeconds: 0,
       hasSavedSession: false,
       summaryFilter: 'ALL'
@@ -898,6 +934,7 @@
       a.showExplanationSheet = store.settings.autoShowExplanation || !isCorrect;
       recordAnswerProgress(question.id, isCorrect);
       render();
+      startAutoNextCountdownIfNeeded();
       return;
     }
 
@@ -942,6 +979,7 @@
       a.showExplanationSheet = store.settings.autoShowExplanation || !isCorrect;
       recordAnswerProgress(question.id, isCorrect);
       render();
+      startAutoNextCountdownIfNeeded();
       return;
     }
 
@@ -971,9 +1009,11 @@
     a.showExplanationSheet = a.mode === 'TEST_EXAM' ? true : (store.settings.autoShowExplanation || !isCorrect);
     recordAnswerProgress(question.id, isCorrect);
     render();
+    startAutoNextCountdownIfNeeded();
   }
 
   function nextArenaQuestion() {
+    clearAutoNextTimer();
     const a = ui.arena;
     if (!a || !a.isAnswered) return;
 
@@ -1068,6 +1108,7 @@
   }
 
   function finishArenaQuiz() {
+    clearAutoNextTimer();
     const a = ui.arena;
     if (!a || a.isFinished) return;
     clearInterval(arenaTimerHandle);
@@ -1545,6 +1586,174 @@
     return ESSAY_FLASHCARDS.filter((c) => c.topicId === ui.essayFlashTopicId);
   }
 
+  function normalizeCrossword(str) {
+    return String(str || '')
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, ' ');
+  }
+
+  function stripVietnameseAccents(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/Đ/g, 'D')
+      .replace(/đ/g, 'd');
+  }
+
+  function getTopicQuizStats(topicId, ep) {
+    const qs = ESSAY_QUIZ.filter((q) => q.topicId === topicId);
+    const correctSet = new Set(ep.quizCorrectIds || []);
+    const correctCount = qs.filter((q) => correctSet.has(q.id)).length;
+    const total = qs.length;
+    const pct = total > 0 ? Math.round((correctCount * 100) / total) : 0;
+    return { qs, total, correctCount, pct };
+  }
+
+  function renderSingleEssayQuizCardHtml(q, ep) {
+    const ans = initEssayQuizDefaultAnswer(q);
+    ui.essayQuizAnswers[q.id] = ans;
+    const checked = !!ui.essayQuizChecked[q.id];
+    const isCorrect = checked ? evaluateEssayQuiz(q, ans) : false;
+    const alreadyPassed = (ep.quizCorrectIds || []).includes(q.id);
+
+    let bodyHtml = '';
+    if (q.type === 'multiple_choice') {
+      bodyHtml = q.options.map((opt, idx) => {
+        const sel = ans === idx;
+        const corr = checked && idx === q.correctIndex;
+        const wrongSel = checked && sel && idx !== q.correctIndex;
+        return `
+          <button type="button" class="chip eq-mc-btn ${sel ? 'selected' : ''}" data-qid="${q.id}" data-idx="${idx}" style="justify-content:flex-start;text-align:left;width:100%;padding:10px 12px;border-radius:12px;white-space:normal;${corr ? 'border-color:var(--emerald);background:rgba(0,196,125,0.16);color:var(--emerald-dark);' : wrongSel ? 'border-color:var(--wrong);background:rgba(225,45,72,0.14);color:var(--wrong);' : ''}">
+            <span class="mono" style="font-weight:800;margin-right:8px;">${['A', 'B', 'C', 'D'][idx]}.</span> ${escapeHtml(opt)}
+          </button>
+        `;
+      }).join('');
+    } else if (q.type === 'multiple_response') {
+      bodyHtml = q.options.map((opt, idx) => {
+        const sel = Array.isArray(ans) && ans.includes(idx);
+        const corr = checked && q.correctIndices.includes(idx);
+        return `
+          <label class="rubric-item" style="${corr ? 'border:1.5px solid var(--emerald);background:rgba(0,196,125,0.12);' : ''}">
+            <input type="checkbox" class="eq-mr-chk" data-qid="${q.id}" data-idx="${idx}" ${sel ? 'checked' : ''} />
+            <span>${escapeHtml(opt)}</span>
+          </label>
+        `;
+      }).join('');
+    } else if (q.type === 'true_false') {
+      bodyHtml = `
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+          <button type="button" class="btn ${ans === true ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="true">Đúng</button>
+          <button type="button" class="btn ${ans === false ? 'btn-primary' : 'btn-outline'} eq-tf-btn" data-qid="${q.id}" data-val="false">Sai</button>
+        </div>
+      `;
+    } else if (q.type === 'crossword_short') {
+      const targetChars = Array.from(q.answer);
+      const hintSet = new Set(q.hintIndices || []);
+      const userStr = normalizeCrossword(ans || '');
+      const userChars = Array.from(userStr);
+      bodyHtml = `
+        <div class="cw-grid">
+          ${targetChars.map((ch, idx) => {
+            if (ch === ' ') return `<span class="cw-cell space"></span>`;
+            const isHint = hintSet.has(idx);
+            const typed = userChars[idx] || '';
+            const disp = typed || (isHint ? ch : '');
+            const cls = isHint ? 'cw-cell hint' : typed ? 'cw-cell filled' : 'cw-cell';
+            return `<span class="${cls}">${escapeHtml(disp)}</span>`;
+          }).join('')}
+        </div>
+        <input type="text" class="input-box eq-cw-input" data-qid="${q.id}" placeholder="Nhập đáp án ô chữ (có dấu hoặc không dấu)..." value="${escapeHtml(ans || '')}" />
+      `;
+    } else if (q.type === 'sequence') {
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${ans.map((itemIdx, pos) => `
+            <div class="seq-item" style="${checked ? (itemIdx === pos ? 'border-color:var(--emerald);background:rgba(0,196,125,0.12);' : 'border-color:var(--wrong);background:rgba(225,45,72,0.1);') : ''}">
+              <span><strong class="mono">${pos + 1}.</strong> ${escapeHtml(q.items[itemIdx])}</span>
+              <div class="seq-controls">
+                <button type="button" class="seq-btn eq-seq-up" data-qid="${q.id}" data-pos="${pos}" ${pos === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="seq-btn eq-seq-down" data-qid="${q.id}" data-pos="${pos}" ${pos === ans.length - 1 ? 'disabled' : ''}>↓</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (q.type === 'matching') {
+      const rightOptions = q.pairs.map((p) => p.right);
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${q.pairs.map((p, idx) => {
+            const cur = ans[idx] || '';
+            const ok = checked && cur === p.right;
+            return `
+              <div class="match-row" style="${checked ? (ok ? 'border:1.5px solid var(--emerald);' : 'border:1.5px solid var(--wrong);') : ''}">
+                <div style="font-weight:700;font-size:13px;">${escapeHtml(p.left)}</div>
+                <select class="input-box eq-match-sel" data-qid="${q.id}" data-idx="${idx}" style="min-height:38px;padding:6px 10px;font-size:12.5px;">
+                  <option value="">-- Chọn nội dung tương ứng --</option>
+                  ${rightOptions.map((ro) => `<option value="${escapeHtml(ro)}" ${cur === ro ? 'selected' : ''}>${escapeHtml(ro)}</option>`).join('')}
+                </select>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (q.type === 'fill_blanks') {
+      const parts = q.template.split(/\{\{(\d+)\}\}/g);
+      let html = '';
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 0) html += escapeHtml(parts[i]);
+        else {
+          const bIdx = Number(parts[i]);
+          const val = ans[bIdx] || '';
+          html += `<input type="text" class="inline-blank-input eq-fb-input" data-qid="${q.id}" data-bidx="${bIdx}" placeholder="(${bIdx + 1})..." value="${escapeHtml(val)}" />`;
+        }
+      }
+      bodyHtml = `<div class="cloze-paragraph">${html}</div>${q.hint ? `<div style="font-size:12px;color:var(--on-surface-muted);">${escapeHtml(q.hint)}</div>` : ''}`;
+    } else if (q.type === 'drag_words') {
+      const parts = q.template.split(/\{\{(\d+)\}\}/g);
+      let html = '';
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 0) html += escapeHtml(parts[i]);
+        else {
+          const bIdx = Number(parts[i]);
+          const chosen = ans[bIdx] || '';
+          let cls = 'cloze-blank';
+          if (checked) cls += chosen === q.answers[bIdx] ? ' correct' : ' wrong';
+          html += `<button type="button" class="${cls} eq-dw-blank" data-qid="${q.id}" data-bidx="${bIdx}">${escapeHtml(chosen || `(${bIdx + 1}) Thả/chọn từ`)}</button>`;
+        }
+      }
+      const used = new Set((ans || []).filter(Boolean));
+      bodyHtml = `
+        <div class="cloze-paragraph">${html}</div>
+        <div style="font-size:12px;color:var(--on-surface-muted);">Kéo từ bên dưới thả vào ô trống hoặc chạm để điền tuần tự:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${q.wordBank.map((w) => `<button type="button" draggable="true" class="chip eq-dw-word ${used.has(w) ? 'selected' : ''}" data-qid="${q.id}" data-word="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('')}
+        </div>
+      `;
+    }
+
+    return `
+      <div style="padding:12px;border-radius:14px;border:1.5px solid ${alreadyPassed ? 'rgba(0,196,125,0.55)' : 'var(--outline)'};background:var(--surface);display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill" style="background:var(--primary-container);color:var(--primary);font-size:11px;">${escapeHtml(q.typeLabel)}</span>
+          ${alreadyPassed ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-size:11px;">Đã đạt ✓</span>` : ''}
+        </div>
+        <div style="font-weight:700;font-size:14px;line-height:1.45;">${escapeHtml(q.prompt)}</div>
+        ${bodyHtml}
+        ${checked ? `
+          <div style="padding:9px 11px;border-radius:10px;background:${isCorrect ? 'rgba(0,196,125,0.13)' : 'rgba(225,45,72,0.11)'};font-size:12.5px;line-height:1.45;">
+            <strong style="color:${isCorrect ? 'var(--emerald-dark)' : 'var(--wrong)'};">${isCorrect ? 'Chính xác!' : 'Chưa chính xác!'}</strong> ${escapeHtml(q.explanation)}
+          </div>
+        ` : ''}
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-primary eq-check-btn" data-qid="${q.id}" style="flex:1;min-height:38px;font-size:13px;">Kiểm tra</button>
+          <button type="button" class="btn btn-outline eq-reset-btn" data-qid="${q.id}" style="min-height:38px;font-size:13px;">Làm lại</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderEssayOutlineMode(ep) {
     const masteredCount = ep.masteredTopics.length;
     const pct = ESSAY_TOPICS.length ? Math.round((masteredCount * 100) / ESSAY_TOPICS.length) : 0;
@@ -1561,35 +1770,62 @@
       ${ESSAY_TOPICS.map((t) => {
         const expanded = ui.essayExpandedId === t.id;
         const isMastered = ep.masteredTopics.includes(t.id);
+        const qs = getTopicQuizStats(t.id, ep);
+        const unlocked = qs.pct >= 50;
+
         return `
           <div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:${isMastered ? 'rgba(0,196,125,0.55)' : 'var(--outline)'};">
-            <div class="essay-topic-header" data-topic-id="${t.id}" style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;">
+            <div class="essay-topic-header" data-topic-id="${t.id}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;">
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                   <span class="pill" style="background:var(--primary-container);color:var(--primary);font-size:11px;">${escapeHtml(t.chapter)}</span>
-                  ${isMastered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-size:11px;">Đã thuộc</span>` : ''}
+                  <span class="pill" style="background:${unlocked ? 'rgba(0,196,125,0.16)' : 'rgba(217,139,0,0.16)'};color:${unlocked ? 'var(--emerald-dark)' : 'var(--gold-dark)'};font-size:11px;">
+                    ${unlocked ? `Đã mở đáp án (${qs.correctCount}/${qs.total})` : `Cần ≥50% (${qs.correctCount}/${qs.total})`}
+                  </span>
                 </div>
                 <div class="h-title" style="font-size:15.5px;line-height:1.4;">${escapeHtml(t.title)}</div>
               </div>
-              <span class="pill" style="background:var(--surface-variant);color:var(--on-surface-muted);flex-shrink:0;">${expanded ? 'Thu gọn ▲' : 'Xem chi tiết ▼'}</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                ${renderMasteryRingSvg(
+                  qs.pct / 100,
+                  48,
+                  5,
+                  unlocked ? 'var(--emerald)' : 'var(--primary)',
+                  `<span class="mono" style="font-size:11px;font-weight:800;">${qs.pct}%</span>`
+                )}
+                <span class="pill" style="background:var(--surface-variant);color:var(--on-surface-muted);">${expanded ? '▲' : '▼'}</span>
+              </div>
             </div>
 
             ${expanded ? `
-              <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:10px;display:flex;flex-direction:column;gap:12px;">
-                ${t.sections.map((sec) => `
-                  <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
-                    <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
-                    ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${escapeHtml(b)}</div>`).join('')}
+              <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;display:flex;flex-direction:column;gap:12px;">
+                <div style="font-weight:800;font-size:14px;color:var(--primary);">
+                  Bài tập ôn luyện đa dạng (${qs.correctCount}/${qs.total} câu đúng — ${qs.pct}%)
+                </div>
+                ${qs.qs.map((q) => renderSingleEssayQuizCardHtml(q, ep)).join('')}
+
+                ${unlocked ? `
+                  <div style="padding:10px 12px;border-radius:12px;background:rgba(0,196,125,0.14);border:1.5px solid var(--emerald);color:var(--emerald-dark);font-weight:700;font-size:13px;">
+                    Đã đạt ${qs.pct}% (≥ 50%) — Đáp án tự luận hoàn chỉnh đã được mở khóa!
                   </div>
-                `).join('')}
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="flex:1;">
+                  ${t.sections.map((sec) => `
+                    <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
+                      <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
+                      ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${escapeHtml(b)}</div>`).join('')}
+                    </div>
+                  `).join('')}
+                  <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="width:100%;">
                     ${isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc câu này'}
                   </button>
-                  <button class="btn btn-outline essay-go-practice-btn" data-topic-id="${t.id}">
-                    Tự luyện viết →
-                  </button>
-                </div>
+                ` : `
+                  <div style="padding:14px;border-radius:14px;background:var(--surface-variant);border:1.5px dashed var(--outline);text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;">
+                    <span style="color:var(--primary);">${svgIcon('lock', 24)}</span>
+                    <div style="font-weight:800;font-size:14px;color:var(--primary);">Đáp án tự luận chi tiết đang khóa</div>
+                    <div style="font-size:12.5px;color:var(--on-surface-muted);line-height:1.45;">
+                      Trả lời đúng tối thiểu <strong>50%</strong> (${Math.ceil(qs.total / 2)}/${qs.total} câu) ở phần bài tập phía trên để mở khóa đáp án tự luận hoàn chỉnh của câu này.
+                    </div>
+                  </div>
+                `}
               </div>
             ` : ''}
           </div>
@@ -1620,18 +1856,18 @@
           <span class="mono" style="font-weight:700;color:var(--emerald-dark);">Đã nhớ: ${ep.rememberedCards.length}/${ESSAY_FLASHCARDS.length}</span>
         </div>
 
-        <div class="essay-flashcard ${ui.essayFlashFlipped ? 'flipped' : ''}" id="essay-flashcard-box">
+        <div class="essay-flashcard ${ui.essayFlashFlipped ? 'flipped' : ''}" id="essay-flashcard-box" key="${card.id}-${ui.essayFlashFlipped ? 'b' : 'f'}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span class="pill" style="background:${ui.essayFlashFlipped ? 'rgba(217,139,0,0.18)' : 'var(--primary-container)'};color:${ui.essayFlashFlipped ? 'var(--gold-dark)' : 'var(--primary)'};">
               ${ui.essayFlashFlipped ? 'Đáp án chuẩn 2026' : 'Câu hỏi gợi nhớ'}
             </span>
             ${isRemembered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);">Đã nhớ</span>` : ''}
           </div>
-          <div style="font-size:16.5px;font-weight:${ui.essayFlashFlipped ? '600' : '700'};line-height:1.55;">
+          <div class="essay-flashcard-text" style="font-size:16px;font-weight:${ui.essayFlashFlipped ? '600' : '700'};">
             ${escapeHtml(ui.essayFlashFlipped ? card.back : card.front)}
           </div>
           <div style="font-size:12px;color:var(--on-surface-muted);text-align:center;">
-            Chạm vào thẻ để ${ui.essayFlashFlipped ? 'xem lại câu hỏi' : 'lật xem đáp án chuẩn'}
+            Chạm vào thẻ để ${ui.essayFlashFlipped ? 'đóng về câu hỏi' : 'mở xem đáp án chuẩn'}
           </div>
         </div>
 
@@ -1675,6 +1911,11 @@
       return a.length === b.length && a.every((v, i) => v === b[i]);
     }
     if (q.type === 'true_false') return ans === q.correctBool;
+    if (q.type === 'crossword_short') {
+      const a = normalizeCrossword(ans);
+      const b = normalizeCrossword(q.answer);
+      return a === b || stripVietnameseAccents(a) === stripVietnameseAccents(b);
+    }
     if (q.type === 'short_answer') {
       const norm = String(ans || '').trim().toLowerCase();
       return q.acceptedAnswers.some((x) => x.toLowerCase() === norm);
@@ -1965,18 +2206,17 @@
 
   function renderEssay() {
     const ep = store.essayProgress;
+    if (ui.essayMode !== 'outline' && ui.essayMode !== 'flashcard') {
+      ui.essayMode = 'outline';
+    }
     const modes = [
       { id: 'outline', label: 'Đề cương 8 câu' },
-      { id: 'flashcard', label: 'Thẻ ghi nhớ' },
-      { id: 'cloze', label: 'Luyện đa dạng' },
-      { id: 'practice', label: 'Tự luyện viết' }
+      { id: 'flashcard', label: 'Thẻ ghi nhớ' }
     ];
 
     let bodyHtml = '';
     if (ui.essayMode === 'outline') bodyHtml = renderEssayOutlineMode(ep);
-    else if (ui.essayMode === 'flashcard') bodyHtml = renderEssayFlashcardMode(ep);
-    else if (ui.essayMode === 'cloze') bodyHtml = renderEssayMultiQuizMode(ep);
-    else if (ui.essayMode === 'practice') bodyHtml = renderEssayPracticeMode(ep);
+    else bodyHtml = renderEssayFlashcardMode(ep);
 
     return `
       <div class="page-container">
@@ -2586,7 +2826,10 @@
             <div class="hud-pill" style="color:var(--flame);">
               ${svgIcon('flame', 16)} <span class="mono">${a.streak}</span>
             </div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="autonext-pill ${store.settings.autoNextEnabled ? 'active' : ''}" id="btn-arena-autonext" title="Tự động chuyển câu hỏi sau 5 giây khi làm xong">
+                ${store.settings.autoNextEnabled ? (a.isAnswered && a.autoNextSeconds > 0 ? `Tự chuyển: ${a.autoNextSeconds}s` : 'Tự chuyển 5s: Bật') : 'Tự chuyển 5s'}
+              </button>
               <button class="icon-btn" id="btn-arena-bookmark" title="Đánh dấu" style="width:44px;height:44px;color:${isBookmarked ? 'var(--gold)' : 'var(--on-surface)'};">
                 ${svgIcon(isBookmarked ? 'bookmark' : 'bookmarkOutline', 20)}
               </button>
@@ -2658,7 +2901,7 @@
                   ${a.showExplanationSheet ? 'Ẩn giải thích' : 'Xem giải thích'}
                 </button>
                 <button class="btn btn-primary" id="btn-arena-next" style="flex:1;">
-                  Tiếp tục ${svgIcon('arrowRight', 18)}
+                  Tiếp tục ${store.settings.autoNextEnabled && a.autoNextSeconds > 0 ? `(${a.autoNextSeconds}s)` : ''} ${svgIcon('arrowRight', 18)}
                 </button>
               </div>
             </div>
@@ -2704,28 +2947,33 @@
         <div style="font-weight:600;font-size:14.5px;line-height:1.45;">${escapeHtml(q.question)}</div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${q.options.map((opt, idx) => {
+            const optColors = ['var(--opt-a)', 'var(--opt-b)', 'var(--opt-c)', 'var(--opt-d)'];
+            const optColor = optColors[idx] || 'var(--primary)';
             const isCorr = idx === q.correctIndex;
             const isSel = selIdx === idx;
             let bg = 'var(--surface-variant)';
-            let border = '1px solid transparent';
-            let labelColor = 'var(--on-surface-muted)';
+            let border = `1.5px solid transparent`;
             let badge = '';
+            let badgeBg = '';
+            let badgeColor = '';
             if (isCorr) {
               bg = 'rgba(0,196,125,0.14)';
               border = '1.5px solid var(--emerald)';
-              labelColor = 'var(--emerald-dark)';
               badge = isSel ? 'Bạn chọn • Đúng' : 'Đáp án đúng';
+              badgeBg = 'rgba(0,196,125,0.2)';
+              badgeColor = 'var(--emerald-dark)';
             } else if (isSel) {
               bg = 'rgba(225,45,72,0.12)';
               border = '1.5px solid var(--wrong)';
-              labelColor = 'var(--wrong)';
               badge = 'Bạn chọn (Sai)';
+              badgeBg = 'rgba(225,45,72,0.18)';
+              badgeColor = 'var(--wrong)';
             }
             return `
-              <div style="padding:8px 10px;border-radius:10px;display:flex;align-items:center;gap:8px;background:${bg};border:${border};">
-                <span class="mono" style="font-weight:700;color:${labelColor};">${labels[idx]}.</span>
-                <span style="flex:1;font-size:13px;font-weight:${isCorr || isSel ? '700' : '400'};">${escapeHtml(opt)}</span>
-                ${badge ? `<span class="pill" style="font-size:10.5px;padding:2px 8px;background:${isCorr ? 'rgba(0,196,125,0.2)' : 'rgba(225,45,72,0.18)'};color:${labelColor};">${badge}</span>` : ''}
+              <div style="padding:8px 10px;border-radius:10px;display:flex;align-items:center;gap:8px;background:${bg};border:${border};border-left:4px solid ${optColor};">
+                <span class="mono" style="width:24px;height:24px;border-radius:7px;background:${optColor};color:#FFFFFF;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${labels[idx]}</span>
+                <span style="flex:1;font-size:13px;font-weight:${isCorr || isSel ? '700' : '500'};">${escapeHtml(opt)}</span>
+                ${badge ? `<span class="pill" style="font-size:10.5px;padding:2px 8px;background:${badgeBg};color:${badgeColor};">${badge}</span>` : ''}
               </div>
             `;
           }).join('')}
@@ -3105,187 +3353,190 @@
       render();
     });
 
-    // Multi-format interactive quiz mode
-    document.querySelectorAll('.eq-type-chip').forEach((btn) => {
+    // Per-topic interactive quiz controls inside Đề cương 8 câu
+    const findQ = (qid) => ESSAY_QUIZ.find((x) => x.id === Number(qid));
+
+    document.querySelectorAll('.eq-mc-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        ui.essayQuizTypeFilter = btn.dataset.qtype;
-        ui.essayQuizIdx = 0;
+        const qid = Number(btn.dataset.qid);
+        ui.essayQuizAnswers[qid] = Number(btn.dataset.idx);
+        ui.essayQuizChecked[qid] = false;
         render();
       });
     });
 
-    const eqList = getFilteredEssayQuiz();
-    const curQ = eqList[Math.max(0, Math.min(ui.essayQuizIdx, eqList.length - 1))];
+    document.querySelectorAll('.eq-mr-chk').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const qid = Number(chk.dataset.qid);
+        const idx = Number(chk.dataset.idx);
+        const cur = Array.isArray(ui.essayQuizAnswers[qid]) ? ui.essayQuizAnswers[qid] : [];
+        ui.essayQuizAnswers[qid] = chk.checked ? [...new Set([...cur, idx])] : cur.filter((x) => x !== idx);
+        ui.essayQuizChecked[qid] = false;
+        render();
+      });
+    });
 
-    if (curQ) {
-      document.querySelectorAll('.eq-mc-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          ui.essayQuizAnswers[curQ.id] = Number(btn.dataset.idx);
-          ui.essayQuizChecked[curQ.id] = false;
+    document.querySelectorAll('.eq-tf-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.qid);
+        ui.essayQuizAnswers[qid] = btn.dataset.val === 'true';
+        ui.essayQuizChecked[qid] = false;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.eq-cw-input').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const qid = Number(inp.dataset.qid);
+        ui.essayQuizAnswers[qid] = inp.value;
+        ui.essayQuizChecked[qid] = false;
+        const q = findQ(qid);
+        const grid = inp.previousElementSibling;
+        if (q && grid && grid.classList.contains('cw-grid')) {
+          const targetChars = Array.from(q.answer);
+          const hintSet = new Set(q.hintIndices || []);
+          const userChars = Array.from(normalizeCrossword(inp.value));
+          const cells = grid.querySelectorAll('.cw-cell:not(.space)');
+          let ci = 0;
+          targetChars.forEach((ch, idx) => {
+            if (ch === ' ') return;
+            const cell = cells[ci++];
+            if (!cell) return;
+            const isHint = hintSet.has(idx);
+            const typed = userChars[idx] || '';
+            cell.textContent = typed || (isHint ? ch : '');
+            cell.className = isHint ? 'cw-cell hint' : typed ? 'cw-cell filled' : 'cw-cell';
+          });
+        }
+      });
+    });
+
+    document.querySelectorAll('.eq-seq-up').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.qid);
+        const pos = Number(btn.dataset.pos);
+        const arr = [...(ui.essayQuizAnswers[qid] || [])];
+        if (pos > 0) {
+          [arr[pos - 1], arr[pos]] = [arr[pos], arr[pos - 1]];
+          ui.essayQuizAnswers[qid] = arr;
+          ui.essayQuizChecked[qid] = false;
           render();
-        });
+        }
       });
+    });
 
-      document.querySelectorAll('.eq-mr-chk').forEach((chk) => {
-        chk.addEventListener('change', () => {
-          const idx = Number(chk.dataset.idx);
-          const cur = Array.isArray(ui.essayQuizAnswers[curQ.id]) ? ui.essayQuizAnswers[curQ.id] : [];
-          ui.essayQuizAnswers[curQ.id] = chk.checked ? [...new Set([...cur, idx])] : cur.filter((x) => x !== idx);
-          ui.essayQuizChecked[curQ.id] = false;
+    document.querySelectorAll('.eq-seq-down').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.qid);
+        const pos = Number(btn.dataset.pos);
+        const arr = [...(ui.essayQuizAnswers[qid] || [])];
+        if (pos < arr.length - 1) {
+          [arr[pos], arr[pos + 1]] = [arr[pos + 1], arr[pos]];
+          ui.essayQuizAnswers[qid] = arr;
+          ui.essayQuizChecked[qid] = false;
           render();
-        });
+        }
       });
+    });
 
-      document.querySelectorAll('.eq-tf-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          ui.essayQuizAnswers[curQ.id] = btn.dataset.val === 'true';
-          ui.essayQuizChecked[curQ.id] = false;
-          render();
-        });
+    document.querySelectorAll('.eq-match-sel').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const qid = Number(sel.dataset.qid);
+        const idx = Number(sel.dataset.idx);
+        const map = { ...(ui.essayQuizAnswers[qid] || {}) };
+        map[idx] = sel.value;
+        ui.essayQuizAnswers[qid] = map;
+        ui.essayQuizChecked[qid] = false;
+        render();
       });
+    });
 
-      document.getElementById('eq-short-input')?.addEventListener('input', (e) => {
-        ui.essayQuizAnswers[curQ.id] = e.target.value;
-        ui.essayQuizChecked[curQ.id] = false;
+    document.querySelectorAll('.eq-fb-input').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const qid = Number(inp.dataset.qid);
+        const bIdx = Number(inp.dataset.bidx);
+        const arr = [...(ui.essayQuizAnswers[qid] || [])];
+        arr[bIdx] = inp.value;
+        ui.essayQuizAnswers[qid] = arr;
+        ui.essayQuizChecked[qid] = false;
       });
+    });
 
-      document.getElementById('eq-num-input')?.addEventListener('input', (e) => {
-        ui.essayQuizAnswers[curQ.id] = e.target.value;
-        ui.essayQuizChecked[curQ.id] = false;
+    document.querySelectorAll('.eq-dw-word').forEach((btn) => {
+      btn.addEventListener('dragstart', (e) => {
+        e.dataTransfer?.setData('text/plain', btn.dataset.word || '');
       });
-
-      document.querySelectorAll('.eq-seq-up').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const pos = Number(btn.dataset.pos);
-          const arr = [...(ui.essayQuizAnswers[curQ.id] || [])];
-          if (pos > 0) {
-            [arr[pos - 1], arr[pos]] = [arr[pos], arr[pos - 1]];
-            ui.essayQuizAnswers[curQ.id] = arr;
-            ui.essayQuizChecked[curQ.id] = false;
-            render();
-          }
-        });
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.qid);
+        const q = findQ(qid);
+        if (!q) return;
+        const arr = [...(ui.essayQuizAnswers[qid] || [])];
+        let targetIdx = -1;
+        for (let i = 0; i < q.answers.length; i++) {
+          if (!arr[i]) { targetIdx = i; break; }
+        }
+        if (targetIdx === -1) return;
+        arr[targetIdx] = btn.dataset.word;
+        ui.essayQuizAnswers[qid] = arr;
+        ui.essayQuizChecked[qid] = false;
+        render();
       });
+    });
 
-      document.querySelectorAll('.eq-seq-down').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const pos = Number(btn.dataset.pos);
-          const arr = [...(ui.essayQuizAnswers[curQ.id] || [])];
-          if (pos < arr.length - 1) {
-            [arr[pos], arr[pos + 1]] = [arr[pos + 1], arr[pos]];
-            ui.essayQuizAnswers[curQ.id] = arr;
-            ui.essayQuizChecked[curQ.id] = false;
-            render();
-          }
-        });
+    document.querySelectorAll('.eq-dw-blank').forEach((btn) => {
+      btn.addEventListener('dragover', (e) => e.preventDefault());
+      btn.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const w = e.dataTransfer?.getData('text/plain');
+        if (!w) return;
+        const qid = Number(btn.dataset.qid);
+        const bIdx = Number(btn.dataset.bidx);
+        const arr = [...(ui.essayQuizAnswers[qid] || [])];
+        arr[bIdx] = w;
+        ui.essayQuizAnswers[qid] = arr;
+        ui.essayQuizChecked[qid] = false;
+        render();
       });
-
-      document.querySelectorAll('.eq-match-sel').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          const idx = Number(sel.dataset.idx);
-          const map = { ...(ui.essayQuizAnswers[curQ.id] || {}) };
-          map[idx] = sel.value;
-          ui.essayQuizAnswers[curQ.id] = map;
-          ui.essayQuizChecked[curQ.id] = false;
-          render();
-        });
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.qid);
+        const bIdx = Number(btn.dataset.bidx);
+        const arr = [...(ui.essayQuizAnswers[qid] || [])];
+        arr[bIdx] = '';
+        ui.essayQuizAnswers[qid] = arr;
+        ui.essayQuizChecked[qid] = false;
+        render();
       });
+    });
 
-      document.querySelectorAll('.eq-fb-input').forEach((inp) => {
-        inp.addEventListener('input', () => {
-          const bIdx = Number(inp.dataset.bidx);
-          const arr = [...(ui.essayQuizAnswers[curQ.id] || [])];
-          arr[bIdx] = inp.value;
-          ui.essayQuizAnswers[curQ.id] = arr;
-          ui.essayQuizChecked[curQ.id] = false;
-        });
-      });
-
-      document.querySelectorAll('.eq-sl-sel').forEach((sel) => {
-        sel.addEventListener('change', () => {
-          const bIdx = Number(sel.dataset.bidx);
-          const arr = [...(ui.essayQuizAnswers[curQ.id] || [])];
-          arr[bIdx] = sel.value;
-          ui.essayQuizAnswers[curQ.id] = arr;
-          ui.essayQuizChecked[curQ.id] = false;
-          render();
-        });
-      });
-
-      document.querySelectorAll('.eq-dw-word').forEach((btn) => {
-        btn.addEventListener('dragstart', (e) => {
-          e.dataTransfer?.setData('text/plain', btn.dataset.word || '');
-        });
-        btn.addEventListener('click', () => {
-          const arr = [...(ui.essayQuizAnswers[curQ.id] || [])];
-          let targetIdx = -1;
-          for (let i = 0; i < curQ.answers.length; i++) {
-            if (!arr[i]) { targetIdx = i; break; }
-          }
-          if (targetIdx === -1) return;
-          arr[targetIdx] = btn.dataset.word;
-          ui.essayQuizAnswers[curQ.id] = arr;
-          ui.essayQuizChecked[curQ.id] = false;
-          render();
-        });
-      });
-
-      document.querySelectorAll('.eq-dw-blank').forEach((btn) => {
-        btn.addEventListener('dragover', (e) => e.preventDefault());
-        btn.addEventListener('drop', (e) => {
-          e.preventDefault();
-          const w = e.dataTransfer?.getData('text/plain');
-          if (!w) return;
-          const bIdx = Number(btn.dataset.bidx);
-          const arr = [...(ui.essayQuizAnswers[curQ.id] || [])];
-          arr[bIdx] = w;
-          ui.essayQuizAnswers[curQ.id] = arr;
-          ui.essayQuizChecked[curQ.id] = false;
-          render();
-        });
-        btn.addEventListener('click', () => {
-          const bIdx = Number(btn.dataset.bidx);
-          const arr = [...(ui.essayQuizAnswers[curQ.id] || [])];
-          arr[bIdx] = '';
-          ui.essayQuizAnswers[curQ.id] = arr;
-          ui.essayQuizChecked[curQ.id] = false;
-          render();
-        });
-      });
-
-      document.querySelectorAll('.eq-likert-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const sIdx = Number(btn.dataset.sidx);
-          const val = Number(btn.dataset.val);
-          const map = { ...(ui.essayQuizAnswers[curQ.id] || {}) };
-          map[sIdx] = val;
-          ui.essayQuizAnswers[curQ.id] = map;
-          ui.essayQuizChecked[curQ.id] = false;
-          render();
-        });
-      });
-
-      document.getElementById('btn-eq-check')?.addEventListener('click', () => {
-        ui.essayQuizChecked[curQ.id] = true;
-        const ok = evaluateEssayQuiz(curQ, ui.essayQuizAnswers[curQ.id]);
+    document.querySelectorAll('.eq-check-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.qid);
+        const q = findQ(qid);
+        if (!q) return;
+        ui.essayQuizChecked[qid] = true;
+        const ok = evaluateEssayQuiz(q, ui.essayQuizAnswers[qid]);
         if (ok) {
-          if (!store.essayProgress.completedCloze.includes(curQ.id)) {
-            store.essayProgress.completedCloze = [...store.essayProgress.completedCloze, curQ.id];
+          const list = store.essayProgress.quizCorrectIds || [];
+          if (!list.includes(qid)) {
+            store.essayProgress.quizCorrectIds = [...list, qid];
             saveStore();
           }
-          showToast(curQ.type === 'likert' ? 'Đã lưu bảng tự đánh giá!' : 'Chính xác hoàn toàn!');
+          showToast('Chính xác!');
         } else {
-          showToast('Chưa chính xác, hãy xem giải thích bên dưới');
+          showToast('Chưa chính xác, hãy xem giải thích');
         }
         render();
       });
+    });
 
-      document.getElementById('btn-eq-reset')?.addEventListener('click', () => {
-        delete ui.essayQuizAnswers[curQ.id];
-        ui.essayQuizChecked[curQ.id] = false;
+    document.querySelectorAll('.eq-reset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.qid);
+        delete ui.essayQuizAnswers[qid];
+        ui.essayQuizChecked[qid] = false;
         render();
       });
-    }
+    });
 
     document.getElementById('btn-eq-prev')?.addEventListener('click', () => {
       if (!eqList.length) return;
@@ -3414,13 +3665,34 @@
         const recs = session.records || [];
         openModal(`
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div>
-              <h3 class="h-title" style="font-size:18px;">${escapeHtml(session.modeName)}</h3>
-              <div style="font-size:12.5px;color:var(--on-surface-muted);">${acc}% chính xác • ${session.correctAnswers}/${session.totalQuestions} câu • ${session.durationSeconds}s</div>
-            </div>
+            <h3 class="h-title" style="font-size:18px;">${escapeHtml(session.modeName)}</h3>
             <button class="icon-btn" id="m-session-close">${svgIcon('close', 20)}</button>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--surface-variant);">
+            ${renderMasteryRingSvg(
+              acc / 100,
+              92,
+              9,
+              acc >= 70 ? 'var(--emerald)' : acc >= 45 ? 'var(--gold)' : 'var(--wrong)',
+              `<span class="mono" style="font-size:20px;font-weight:800;">${acc}%</span>
+               <span style="font-size:10.5px;color:var(--on-surface-muted);">chính xác</span>`
+            )}
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;text-align:center;">
+              <div style="padding:8px;border-radius:12px;background:var(--surface);">
+                <div class="mono" style="font-weight:800;font-size:15px;">${session.correctAnswers}/${session.totalQuestions}</div>
+                <div style="font-size:11px;color:var(--on-surface-muted);">Câu đúng</div>
+              </div>
+              <div style="padding:8px;border-radius:12px;background:var(--surface);">
+                <div class="mono" style="font-weight:800;font-size:15px;color:var(--flame);">${session.maxStreak || 0}</div>
+                <div style="font-size:11px;color:var(--on-surface-muted);">Chuỗi tối đa</div>
+              </div>
+              <div style="padding:8px;border-radius:12px;background:var(--surface);">
+                <div class="mono" style="font-weight:800;font-size:15px;">${session.durationSeconds}s</div>
+                <div style="font-size:11px;color:var(--on-surface-muted);">Thời gian</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;">
             ${recs.length === 0 ? `<div style="color:var(--on-surface-muted);font-size:13.5px;">Chưa có dữ liệu chi tiết từng câu.</div>` : recs.map((r) => {
               const q = QUESTIONS_BY_ID[r.qId];
               if (!q) return '';
@@ -3591,6 +3863,17 @@
           render();
         };
       });
+    });
+
+    document.getElementById('btn-arena-autonext')?.addEventListener('click', () => {
+      store.settings.autoNextEnabled = !store.settings.autoNextEnabled;
+      saveStore();
+      if (store.settings.autoNextEnabled && a.isAnswered) {
+        startAutoNextCountdownIfNeeded();
+      } else {
+        clearAutoNextTimer();
+      }
+      render();
     });
 
     document.getElementById('btn-arena-bookmark')?.addEventListener('click', () => {

@@ -1410,3 +1410,90 @@ body[data-theme="dark"] .question-stage-card {
   border-color: var(--primary);
   color: var(--on-primary);
 }
+
+
+/* Flashcard open/close animation & multiline answer */
+@keyframes cardReveal {
+  0% {
+    opacity: 0.65;
+    transform: perspective(900px) rotateX(12deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) scale(1);
+  }
+}
+
+.essay-flashcard {
+  animation: cardReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+
+.essay-flashcard-text {
+  white-space: pre-line;
+  line-height: 1.65;
+}
+
+/* Crossword Short Answer */
+.cw-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.cw-cell {
+  width: 28px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--on-surface);
+  text-transform: uppercase;
+}
+
+.cw-cell.hint {
+  background: var(--primary-container);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.cw-cell.filled {
+  background: rgba(0, 196, 125, 0.14);
+  border-color: var(--emerald);
+  color: var(--emerald-dark);
+}
+
+.cw-cell.space {
+  width: 12px;
+  border: none;
+  background: transparent;
+}
+
+/* Auto-next 5s toggle pill in Arena HUD */
+.autonext-pill {
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 14px;
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  color: var(--on-surface-muted);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.16s ease;
+}
+
+.autonext-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}

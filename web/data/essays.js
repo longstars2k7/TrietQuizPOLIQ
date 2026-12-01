@@ -1,4 +1,4 @@
-window.TRIET_ESSAYS = [
+﻿window.TRIET_ESSAYS = [
   {
     id: 1,
     chapter: 'Chương II • Phần I',
@@ -362,26 +362,26 @@ window.TRIET_ESSAYS = [
 ];
 
 window.TRIET_ESSAY_FLASHCARDS = [
-  { id: 1, topicId: 1, front: 'Nguồn gốc tự nhiên của ý thức gồm những yếu tố nào?', back: 'Bộ óc con người (khí quan vật chất của ý thức) và sự tác động của thế giới khách quan vào bộ óc người thông qua thuộc tính phản ánh (hình thức phản ánh cao nhất của thế giới vật chất).' },
-  { id: 2, topicId: 1, front: 'Nguồn gốc xã hội của ý thức là gì? Yếu tố nào quyết định trực tiếp?', back: 'Gồm Lao động và Ngôn ngữ. Hoạt động thực tiễn, lao động sản xuất là nguồn gốc trực tiếp quyết định sự ra đời của ý thức; ngôn ngữ là “vỏ vật chất của tư duy”.' },
-  { id: 3, topicId: 1, front: 'Nêu 3 mặt thống nhất trong tính tích cực, sáng tạo của ý thức?', back: '1) Trao đổi thông tin hai chiều giữa chủ thể và khách thể; 2) Mô hình hóa đối tượng trong tư duy dưới dạng hình ảnh tinh thần; 3) Hiện thực hóa tư tưởng thông qua hoạt động thực tiễn.' },
-  { id: 4, topicId: 1, front: 'Vật chất quyết định ý thức ở 4 phương diện nào?', back: '1) Quyết định nguồn gốc của ý thức; 2) Quyết định nội dung của ý thức; 3) Quyết định bản chất của ý thức; 4) Quyết định sự vận động, phát triển của ý thức.' },
-  { id: 5, topicId: 1, front: 'Ý nghĩa phương pháp luận từ mối quan hệ vật chất – ý thức là gì?', back: 'Tôn trọng tính khách quan kết hợp với phát huy tính năng động chủ quan: xuất phát từ thực tế khách quan, hành động theo quy luật; đồng thời phát huy sáng tạo của ý thức, chống chủ quan duy ý chí và thụ động, ỷ lại.' },
-  { id: 6, topicId: 2, front: 'Nêu 3 tính chất của mối liên hệ phổ biến?', back: '1) Tính khách quan; 2) Tính phổ biến; 3) Tính đa dạng, phong phú.' },
-  { id: 7, topicId: 2, front: 'Nguyên tắc toàn diện yêu cầu điều gì và chống những khuynh hướng nào?', back: 'Xem xét đối tượng trong chỉnh thể thống nhất các mặt, mối liên hệ; rút ra mối liên hệ tất yếu, bản chất; đặt trong môi trường xung quanh. Chống phiến diện một chiều, thuật ngụy biện và chủ nghĩa chiết trung.' },
-  { id: 8, topicId: 3, front: 'Phân biệt Độ, Điểm nút và Bước nhảy trong quy luật Lượng – Chất?', back: 'Độ: khoảng giới hạn lượng đổi chưa làm chất đổi căn bản. Điểm nút: giới hạn mà tại đó lượng đổi đủ làm chất đổi. Bước nhảy: quá trình chuyển hóa về chất do thay đổi về lượng trước đó gây ra.' },
-  { id: 9, topicId: 3, front: 'Nêu 4 ý nghĩa phương pháp luận của quy luật Lượng – Chất?', back: '1) Tích lũy về lượng, tránh nôn nóng (tả khuynh) & bảo thủ (hữu khuynh); 2) Thực hiện bước nhảy khi đạt điểm nút; 3) Quyết tâm, chọn quy mô & nhịp điệu bước nhảy phù hợp; 4) Chú trọng tác động vào phương thức liên kết.' },
-  { id: 10, topicId: 4, front: 'Nêu 3 đặc trưng và 3 hình thức cơ bản của thực tiễn?', back: 'Đặc trưng: vật chất – cảm tính; lịch sử – xã hội; có mục đích cải tạo tự nhiên & xã hội. Hình thức: Sản xuất vật chất (quyết định nhất); Chính trị – xã hội; Thực nghiệm khoa học.' },
-  { id: 11, topicId: 4, front: 'Thực tiễn giữ những vai trò gì đối với nhận thức?', back: '1) Cơ sở, động lực của nhận thức; 2) Mục đích của nhận thức; 3) Tiêu chuẩn của chân lý (vừa mang tính tuyệt đối vừa mang tính tương đối).' },
-  { id: 12, topicId: 4, front: 'Nguyên tắc thực tiễn đòi hỏi khắc phục hai căn bệnh tư duy nào?', back: 'Khắc phục bệnh kinh nghiệm (tuyệt đối hóa kinh nghiệm vụn vặt, coi thường lý luận) và bệnh giáo điều (áp dụng lý luận máy móc, xa rời thực tiễn lịch sử – cụ thể).' },
-  { id: 13, topicId: 5, front: 'Kết cấu của Cơ sở hạ tầng (CSHT) gồm những thành phần nào?', back: 'Toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế: QHSX thống trị (chủ đạo), QHSX tàn dư của xã hội cũ và QHSX mầm mống của xã hội tương lai.' },
-  { id: 14, topicId: 5, front: 'Trong Kiến trúc thượng tầng (KTTT), yếu tố nào có quyền lực mạnh nhất và tác động thế nào?', back: 'Nhà nước có quyền lực mạnh nhất. KTTT tác động trở lại CSHT theo 2 chiều: cùng chiều quy luật kinh tế thì thúc đẩy, ngược chiều thì kìm hãm sự phát triển kinh tế.' },
-  { id: 15, topicId: 6, front: 'Phân biệt khái niệm Dân tộc theo nghĩa rộng và nghĩa hẹp?', back: 'Nghĩa rộng: chỉ quốc gia – dân tộc (toàn thể nhân dân một nước). Nghĩa hẹp: chỉ cộng đồng tộc người (như 54 dân tộc ở Việt Nam).' },
-  { id: 16, topicId: 6, front: 'Kể tên 5 đặc trưng cơ bản của dân tộc?', back: '1) Cộng đồng ổn định trên lãnh thổ thống nhất; 2) Thống nhất về ngôn ngữ; 3) Thống nhất về kinh tế; 4) Bền vững về văn hóa, tâm lý và tính cách; 5) Có một nhà nước và pháp luật thống nhất.' },
-  { id: 17, topicId: 7, front: 'Nhà nước có 3 đặc trưng cơ bản nào?', back: '1) Quản lý cư dân trên một vùng lãnh thổ nhất định; 2) Có hệ thống cơ quan quyền lực chuyên nghiệp mang tính cưỡng chế; 3) Có hệ thống thuế khóa để nuôi bộ máy chính quyền.' },
-  { id: 18, topicId: 7, front: 'Điểm mới nổi bật của Văn kiện Đại hội XIV (2026) về Nhà nước pháp quyền XHCN Việt Nam?', back: 'Nâng cao năng lực quản lý, quản trị quốc gia và kiến tạo phát triển; thống nhất quyền lực gắn với phân công rành mạch, phối hợp chặt chẽ và kiểm soát quyền lực giữa lập pháp, hành pháp, tư pháp dưới sự giám sát của nhân dân; cụ thể hóa cơ chế “Đảng lãnh đạo, Nhà nước quản lý, Nhân dân làm chủ”.' },
-  { id: 19, topicId: 8, front: 'Tồn tại xã hội (TTXH) gồm 3 yếu tố cơ bản nào?', back: '1) Phương thức sản xuất vật chất (cơ bản, quyết định nhất); 2) Điều kiện tự nhiên – hoàn cảnh địa lý; 3) Dân số và mật độ dân số.' },
-  { id: 20, topicId: 8, front: 'Kể tên 5 biểu hiện tính độc lập tương đối của ý thức xã hội?', back: '1) Thường lạc hậu hơn TTXH; 2) Có thể vượt trước TTXH; 3) Có tính kế thừa; 4) Sự tác động qua lại giữa các hình thái YTXH; 5) Tác động trở lại TTXH.' }
+  { id: 1, topicId: 1, front: 'Nguồn gốc tự nhiên của ý thức gồm những yếu tố nào?', back: '1) Bộ óc con người (khí quan vật chất của ý thức).\n2) Sự tác động của thế giới khách quan vào bộ óc người thông qua thuộc tính phản ánh (hình thức phản ánh cao nhất của thế giới vật chất).' },
+  { id: 2, topicId: 1, front: 'Nguồn gốc xã hội của ý thức là gì? Yếu tố nào quyết định trực tiếp?', back: 'Gồm Lao động và Ngôn ngữ:\n• Hoạt động thực tiễn, lao động sản xuất là nguồn gốc trực tiếp quyết định sự ra đời của ý thức.\n• Ngôn ngữ là “vỏ vật chất của tư duy”.' },
+  { id: 3, topicId: 1, front: 'Nêu 3 mặt thống nhất trong tính tích cực, sáng tạo của ý thức?', back: '1) Trao đổi thông tin hai chiều giữa chủ thể và khách thể.\n2) Mô hình hóa đối tượng trong tư duy dưới dạng hình ảnh tinh thần.\n3) Hiện thực hóa tư tưởng thông qua hoạt động thực tiễn.' },
+  { id: 4, topicId: 1, front: 'Vật chất quyết định ý thức ở 4 phương diện nào?', back: '1) Quyết định nguồn gốc của ý thức.\n2) Quyết định nội dung của ý thức.\n3) Quyết định bản chất của ý thức.\n4) Quyết định sự vận động, phát triển của ý thức.' },
+  { id: 5, topicId: 1, front: 'Ý nghĩa phương pháp luận từ mối quan hệ vật chất – ý thức là gì?', back: '• Tôn trọng tính khách quan: xuất phát từ thực tế khách quan, hành động theo quy luật.\n• Phát huy tính năng động chủ quan: phát huy sáng tạo của ý thức, chống chủ quan duy ý chí và thụ động, ỷ lại.' },
+  { id: 6, topicId: 2, front: 'Nêu 3 tính chất của mối liên hệ phổ biến?', back: '1) Tính khách quan.\n2) Tính phổ biến.\n3) Tính đa dạng, phong phú.' },
+  { id: 7, topicId: 2, front: 'Nguyên tắc toàn diện yêu cầu điều gì và chống những khuynh hướng nào?', back: '• Yêu cầu: Xem xét đối tượng trong chỉnh thể thống nhất các mặt, mối liên hệ; rút ra mối liên hệ tất yếu, bản chất; đặt trong môi trường xung quanh.\n• Chống: Quan điểm phiến diện một chiều, thuật ngụy biện và chủ nghĩa chiết trung.' },
+  { id: 8, topicId: 3, front: 'Phân biệt Độ, Điểm nút và Bước nhảy trong quy luật Lượng – Chất?', back: '• Độ: Khoảng giới hạn lượng đổi chưa làm chất đổi căn bản.\n• Điểm nút: Giới hạn mà tại đó lượng đổi đủ làm chất đổi.\n• Bước nhảy: Quá trình chuyển hóa về chất do thay đổi về lượng trước đó gây ra.' },
+  { id: 9, topicId: 3, front: 'Nêu 4 ý nghĩa phương pháp luận của quy luật Lượng – Chất?', back: '1) Tích lũy về lượng, tránh nôn nóng (tả khuynh) & bảo thủ (hữu khuynh).\n2) Thực hiện bước nhảy khi đạt điểm nút.\n3) Quyết tâm, chọn quy mô & nhịp điệu bước nhảy phù hợp.\n4) Chú trọng tác động vào phương thức liên kết.' },
+  { id: 10, topicId: 4, front: 'Nêu 3 đặc trưng và 3 hình thức cơ bản của thực tiễn?', back: '• 3 đặc trưng: Vật chất – cảm tính; Lịch sử – xã hội; Có mục đích cải tạo tự nhiên & xã hội.\n• 3 hình thức: Sản xuất vật chất (quyết định nhất); Chính trị – xã hội; Thực nghiệm khoa học.' },
+  { id: 11, topicId: 4, front: 'Thực tiễn giữ những vai trò gì đối với nhận thức?', back: '1) Cơ sở, động lực của nhận thức.\n2) Mục đích của nhận thức.\n3) Tiêu chuẩn của chân lý (vừa mang tính tuyệt đối vừa mang tính tương đối).' },
+  { id: 12, topicId: 4, front: 'Nguyên tắc thực tiễn đòi hỏi khắc phục hai căn bệnh tư duy nào?', back: '1) Bệnh kinh nghiệm (tuyệt đối hóa kinh nghiệm vụn vặt, coi thường lý luận).\n2) Bệnh giáo điều (áp dụng lý luận máy móc, xa rời thực tiễn lịch sử – cụ thể).' },
+  { id: 13, topicId: 5, front: 'Kết cấu của Cơ sở hạ tầng (CSHT) gồm những thành phần nào?', back: 'Toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế:\n1) QHSX thống trị (giữ vai trò chủ đạo).\n2) QHSX tàn dư của xã hội cũ.\n3) QHSX mầm mống của xã hội tương lai.' },
+  { id: 14, topicId: 5, front: 'Trong Kiến trúc thượng tầng (KTTT), yếu tố nào có quyền lực mạnh nhất và tác động thế nào?', back: '• Nhà nước có quyền lực mạnh nhất.\n• Tác động theo 2 chiều: Cùng chiều quy luật kinh tế thì thúc đẩy; ngược chiều thì kìm hãm sự phát triển kinh tế.' },
+  { id: 15, topicId: 6, front: 'Phân biệt khái niệm Dân tộc theo nghĩa rộng và nghĩa hẹp?', back: '• Nghĩa rộng: Chỉ quốc gia – dân tộc (toàn thể nhân dân một nước).\n• Nghĩa hẹp: Chỉ cộng đồng tộc người (như 54 dân tộc ở Việt Nam).' },
+  { id: 16, topicId: 6, front: 'Kể tên 5 đặc trưng cơ bản của dân tộc?', back: '1) Cộng đồng ổn định trên lãnh thổ thống nhất.\n2) Thống nhất về ngôn ngữ.\n3) Thống nhất về kinh tế.\n4) Bền vững về văn hóa, tâm lý và tính cách.\n5) Có một nhà nước và pháp luật thống nhất.' },
+  { id: 17, topicId: 7, front: 'Nhà nước có 3 đặc trưng cơ bản nào?', back: '1) Quản lý cư dân trên một vùng lãnh thổ nhất định.\n2) Có hệ thống cơ quan quyền lực chuyên nghiệp mang tính cưỡng chế.\n3) Có hệ thống thuế khóa để nuôi bộ máy chính quyền.' },
+  { id: 18, topicId: 7, front: 'Điểm mới nổi bật của Văn kiện Đại hội XIV (2026) về Nhà nước pháp quyền XHCN Việt Nam?', back: '1) Nâng cao năng lực quản lý, quản trị quốc gia và kiến tạo phát triển.\n2) Thống nhất quyền lực gắn với phân công rành mạch, phối hợp chặt chẽ và kiểm soát quyền lực giữa lập pháp, hành pháp, tư pháp.\n3) Cụ thể hóa cơ chế “Đảng lãnh đạo, Nhà nước quản lý, Nhân dân làm chủ”.' },
+  { id: 19, topicId: 8, front: 'Tồn tại xã hội (TTXH) gồm 3 yếu tố cơ bản nào?', back: '1) Phương thức sản xuất vật chất (cơ bản, quyết định nhất).\n2) Điều kiện tự nhiên – hoàn cảnh địa lý.\n3) Dân số và mật độ dân số.' },
+  { id: 20, topicId: 8, front: 'Kể tên 5 biểu hiện tính độc lập tương đối của ý thức xã hội?', back: '1) Thường lạc hậu hơn TTXH.\n2) Có thể vượt trước TTXH.\n3) Có tính kế thừa.\n4) Sự tác động qua lại giữa các hình thái YTXH.\n5) Tác động trở lại TTXH.' }
 ];
 
 window.TRIET_ESSAY_CLOZE = [
@@ -469,12 +469,10 @@ window.TRIET_ESSAY_CLOZE = [
 
 
 window.TRIET_ESSAY_QUIZ = [
+  // ================= CÂU 1 (topicId: 1) =================
   {
-    id: 1,
-    type: 'multiple_choice',
-    typeLabel: 'Trắc nghiệm (1 đáp án)',
-    topicId: 1,
-    prompt: 'Theo chủ nghĩa duy vật biện chứng, yếu tố nào giữ vai trò là nguồn gốc trực tiếp quyết định sự ra đời của ý thức?',
+    id: 101, topicId: 1, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Yếu tố nào giữ vai trò là nguồn gốc trực tiếp quyết định sự ra đời của ý thức?',
     options: [
       'Bộ óc con người và thuộc tính phản ánh sinh học',
       'Hoạt động thực tiễn, lao động sản xuất và ngôn ngữ',
@@ -482,30 +480,110 @@ window.TRIET_ESSAY_QUIZ = [
       'Ý niệm tuyệt đối có trước thế giới vật chất'
     ],
     correctIndex: 1,
-    explanation: 'Nguồn gốc tự nhiên (bộ óc và thế giới khách quan) là điều kiện cần; còn nguồn gốc xã hội (lao động sản xuất thực tiễn và ngôn ngữ) là nguồn gốc trực tiếp quyết định sự ra đời của ý thức.'
+    explanation: 'Nguồn gốc tự nhiên là điều kiện cần; nguồn gốc xã hội (lao động sản xuất và ngôn ngữ) là nguồn gốc trực tiếp quyết định sự ra đời của ý thức.'
   },
   {
-    id: 2,
-    type: 'multiple_response',
-    typeLabel: 'Chọn nhiều đáp án',
-    topicId: 2,
-    prompt: 'Chọn TẤT CẢ các tính chất cơ bản của mối liên hệ phổ biến theo phép biện chứng duy vật:',
-    options: [
-      'Tính khách quan',
-      'Tính chủ quan tùy ý',
-      'Tính phổ biến',
-      'Tính đa dạng, phong phú',
-      'Tính bất biến tuyệt đối'
+    id: 102, topicId: 1, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'C. Mác gọi ngôn ngữ là “... của tư duy”. Điền cụm từ còn thiếu vào ô chữ (không dấu hoặc có dấu đều được):',
+    answer: 'VỎ VẬT CHẤT',
+    hintIndices: [0, 3, 7],
+    explanation: 'Ngôn ngữ là hệ thống tín hiệu vật chất mang nội dung ý thức, được gọi là “vỏ vật chất của tư duy”.'
+  },
+  {
+    id: 103, topicId: 1, type: 'sequence', typeLabel: 'Sắp xếp thứ tự',
+    prompt: 'Sắp xếp đúng 3 mặt thống nhất trong quá trình phản ánh tích cực, sáng tạo của ý thức:',
+    items: [
+      'Trao đổi thông tin hai chiều giữa chủ thể và khách thể',
+      'Mô hình hóa đối tượng trong tư duy dưới dạng hình ảnh tinh thần',
+      'Hiện thực hóa tư tưởng thông qua hoạt động thực tiễn'
     ],
-    correctIndices: [0, 2, 3],
-    explanation: 'Mối liên hệ phổ biến có 3 tính chất cơ bản: Tính khách quan, Tính phổ biến và Tính đa dạng, phong phú.'
+    explanation: 'Trình tự chuẩn: Trao đổi thông tin → Mô hình hóa trong tư duy → Hiện thực hóa qua thực tiễn.'
   },
   {
-    id: 3,
-    type: 'multiple_response',
-    typeLabel: 'Chọn nhiều đáp án',
-    topicId: 4,
-    prompt: 'Chọn 3 hình thức cơ bản của hoạt động thực tiễn theo quan điểm Triết học Mác – Lênin:',
+    id: 104, topicId: 1, type: 'drag_words', typeLabel: 'Kéo thả từ',
+    prompt: 'Kéo (hoặc chạm) các cụm từ để hoàn thiện định nghĩa vật chất của V.I. Lênin:',
+    template: 'Vật chất là một {{0}} dùng để chỉ {{1}} được đem lại cho con người trong {{2}}, và tồn tại {{3}} vào cảm giác.',
+    answers: ['phạm trù triết học', 'thực tại khách quan', 'cảm giác', 'không lệ thuộc'],
+    wordBank: ['phạm trù triết học', 'thực tại khách quan', 'cảm giác', 'không lệ thuộc', 'vật thể cụ thể'],
+    explanation: 'Định nghĩa vật chất của V.I. Lênin khẳng định vật chất là thực tại khách quan, tồn tại độc lập với cảm giác.'
+  },
+
+  // ================= CÂU 2 (topicId: 2) =================
+  {
+    id: 201, topicId: 2, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn TẤT CẢ 3 tính chất cơ bản của mối liên hệ phổ biến:',
+    options: ['Tính khách quan', 'Tính chủ quan tùy ý', 'Tính phổ biến', 'Tính đa dạng, phong phú', 'Tính bất biến'],
+    correctIndices: [0, 2, 3],
+    explanation: 'Mối liên hệ phổ biến có 3 tính chất: Khách quan, Phổ biến và Đa dạng, phong phú.'
+  },
+  {
+    id: 202, topicId: 2, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Nguyên tắc toàn diện đòi hỏi xem xét tất cả các mặt một cách dàn trải, ngang bằng nhau như chủ nghĩa chiết trung."',
+    correctBool: false,
+    explanation: 'SAI. Nguyên tắc toàn diện yêu cầu rút ra các mặt, mối liên hệ tất yếu, bản chất, chứ không dàn trải bình quân (chủ nghĩa chiết trung).'
+  },
+  {
+    id: 203, topicId: 2, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'Nguyên tắc phương pháp luận thứ hai rút ra từ nguyên lý mối liên hệ phổ biến (cùng với Nguyên tắc toàn diện) là Nguyên tắc ...:',
+    answer: 'LỊCH SỬ CỤ THỂ',
+    hintIndices: [0, 5, 8],
+    explanation: 'Ý nghĩa PPL gồm Nguyên tắc toàn diện và Nguyên tắc lịch sử – cụ thể.'
+  },
+  {
+    id: 204, topicId: 2, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Điền từ còn thiếu vào chỗ trống:',
+    template: 'Mối liên hệ là phạm trù triết học chỉ các mối ràng buộc {{0}}, quy định và {{1}} lẫn nhau giữa các yếu tố hoặc giữa các đối tượng.',
+    answers: ['tương hỗ', 'ảnh hưởng'],
+    hint: 'Gợi ý: tương hỗ | ảnh hưởng',
+    explanation: 'Mối liên hệ chỉ các mối ràng buộc tương hỗ, quy định và ảnh hưởng lẫn nhau.'
+  },
+
+  // ================= CÂU 3 (topicId: 3) =================
+  {
+    id: 301, topicId: 3, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Quy luật Lượng – Chất chỉ ra phương diện nào của sự vận động và phát triển?',
+    options: [
+      'Nguồn gốc, động lực của sự phát triển',
+      'Cách thức chung nhất của sự vận động và phát triển',
+      'Khuynh hướng đi lên của sự phát triển',
+      'Bản chất bên trong của sự vật'
+    ],
+    correctIndex: 1,
+    explanation: 'Quy luật Lượng – Chất chỉ ra cách thức chung nhất của sự vận động và phát triển.'
+  },
+  {
+    id: 302, topicId: 3, type: 'sequence', typeLabel: 'Sắp xếp thứ tự',
+    prompt: 'Sắp xếp đúng trình tự chuyển hóa từ lượng sang chất:',
+    items: [
+      'Tích lũy dần về lượng trong khoảng giới hạn Độ',
+      'Lượng tích lũy đạt tới giới hạn Điểm nút',
+      'Thực hiện Bước nhảy làm chuyển hóa căn bản về Chất',
+      'Chất mới ra đời tác động trở lại quy mô, nhịp điệu của Lượng'
+    ],
+    explanation: 'Trình tự chuẩn: Độ → Điểm nút → Bước nhảy → Chất mới tác động trở lại Lượng.'
+  },
+  {
+    id: 303, topicId: 3, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'Quy luật Lượng – Chất có mấy ý nghĩa phương pháp luận cơ bản? (Nhập chữ số)',
+    answer: '4',
+    hintIndices: [],
+    explanation: 'Có 4 ý nghĩa PPL: (1) Tích lũy lượng; (2) Thực hiện bước nhảy tại điểm nút; (3) Thái độ khách quan & nhịp điệu; (4) Phương thức liên kết.'
+  },
+  {
+    id: 304, topicId: 3, type: 'matching', typeLabel: 'Nối cặp',
+    prompt: 'Ghép mỗi khái niệm với định nghĩa tương ứng:',
+    pairs: [
+      { left: 'Độ', right: 'Giới hạn lượng đổi chưa làm chất đổi căn bản' },
+      { left: 'Điểm nút', right: 'Giới hạn mà tại đó lượng đổi đủ làm chất đổi' },
+      { left: 'Bước nhảy', right: 'Quá trình chuyển hóa về chất của sự vật' }
+    ],
+    explanation: 'Độ là khoảng ổn định tương đối; Điểm nút là ranh giới chuyển hóa; Bước nhảy là sự chuyển hóa về chất.'
+  },
+
+  // ================= CÂU 4 (topicId: 4) =================
+  {
+    id: 401, topicId: 4, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn 3 hình thức cơ bản của hoạt động thực tiễn:',
     options: [
       'Hoạt động sản xuất vật chất',
       'Hoạt động tư duy trừu tượng thuần túy',
@@ -513,183 +591,169 @@ window.TRIET_ESSAY_QUIZ = [
       'Hoạt động thực nghiệm khoa học'
     ],
     correctIndices: [0, 2, 3],
-    explanation: 'Thực tiễn gồm 3 hình thức cơ bản: Hoạt động sản xuất vật chất (cơ bản, quyết định nhất), Hoạt động chính trị – xã hội và Hoạt động thực nghiệm khoa học.'
+    explanation: '3 hình thức cơ bản của thực tiễn: Sản xuất vật chất, Chính trị – xã hội và Thực nghiệm khoa học.'
   },
   {
-    id: 4,
-    type: 'true_false',
-    typeLabel: 'Đúng / Sai',
-    topicId: 5,
-    prompt: 'Nhận định sau Đúng hay Sai: "Trong mối quan hệ biện chứng giữa cơ sở hạ tầng và kiến trúc thượng tầng, kiến trúc thượng tầng luôn thúc đẩy cơ sở hạ tầng phát triển."',
+    id: 402, topicId: 4, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Tiêu chuẩn thực tiễn của chân lý chỉ mang tính tuyệt đối, không mang tính tương đối."',
     correctBool: false,
-    explanation: 'SAI. Kiến trúc thượng tầng tác động trở lại cơ sở hạ tầng theo 2 chiều: nếu phù hợp với quy luật kinh tế khách quan sẽ thúc đẩy; nếu ngược chiều (lạc hậu hoặc duy ý chí) sẽ kìm hãm sự phát triển của cơ sở hạ tầng.'
+    explanation: 'SAI. Tiêu chuẩn thực tiễn vừa mang tính tuyệt đối (tiêu chuẩn khách quan duy nhất) vừa mang tính tương đối (vì thực tiễn luôn vận động, phát triển).'
   },
   {
-    id: 5,
-    type: 'true_false',
-    typeLabel: 'Đúng / Sai',
-    topicId: 8,
-    prompt: 'Nhận định sau Đúng hay Sai: "Ý thức xã hội có thể vượt trước tồn tại xã hội khi phản ánh đúng những mối liên hệ bản chất và quy luật vận động khách quan."',
-    correctBool: true,
-    explanation: 'ĐÚNG. Những tư tưởng khoa học tiên tiến có khả năng dự báo tương lai (vượt trước tồn tại xã hội) vì phản ánh đúng quy luật vận động khách quan.'
+    id: 403, topicId: 4, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'Nguyên tắc thực tiễn yêu cầu khắc phục hai căn bệnh: bệnh kinh nghiệm và bệnh ...:',
+    answer: 'GIÁO ĐIỀU',
+    hintIndices: [0, 5],
+    explanation: 'Phải khắc phục bệnh kinh nghiệm và bệnh giáo điều.'
   },
   {
-    id: 6,
-    type: 'short_answer',
-    typeLabel: 'Trả lời ngắn',
-    topicId: 1,
-    prompt: 'Trong định nghĩa vật chất của V.I. Lênin, vật chất là một phạm trù triết học dùng để chỉ điều gì? (Nhập chính xác cụm từ 4 chữ)',
-    acceptedAnswers: ['thực tại khách quan', 'thuc tai khach quan'],
-    placeholder: 'VD: thực tại...',
-    explanation: 'V.I. Lênin định nghĩa: "Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác..."'
-  },
-  {
-    id: 7,
-    type: 'short_answer',
-    typeLabel: 'Trả lời ngắn',
-    topicId: 1,
-    prompt: 'C. Mác gọi ngôn ngữ là gì của tư duy? (Nhập cụm từ 5 chữ)',
-    acceptedAnswers: ['vỏ vật chất của tư duy', 'vo vat chat cua tu duy'],
-    placeholder: 'Nhập câu trả lời ngắn...',
-    explanation: 'Ngôn ngữ là hệ thống tín hiệu vật chất mang nội dung ý thức, được coi là "vỏ vật chất của tư duy".'
-  },
-  {
-    id: 8,
-    type: 'numeric',
-    typeLabel: 'Nhập số',
-    topicId: 6,
-    prompt: 'Theo Giáo trình Triết học Mác – Lênin (Năm 2026), Dân tộc có bao nhiêu đặc trưng cơ bản?',
-    correctNumber: 5,
-    explanation: 'Dân tộc có 5 đặc trưng cơ bản: Lãnh thổ thống nhất, Ngôn ngữ thống nhất, Kinh tế thống nhất, Văn hóa–tâm lý–tính cách bền vững, và Nhà nước–pháp luật thống nhất.'
-  },
-  {
-    id: 9,
-    type: 'numeric',
-    typeLabel: 'Nhập số',
-    topicId: 3,
-    prompt: 'Quy luật Lượng – Chất rút ra bao nhiêu ý nghĩa phương pháp luận cơ bản trong đề cương ôn tập?',
-    correctNumber: 4,
-    explanation: 'Có 4 ý nghĩa phương pháp luận: (1) Tích lũy về lượng; (2) Thực hiện bước nhảy tại điểm nút; (3) Thái độ khách quan, quyết tâm & chọn quy mô/nhịp điệu; (4) Tác động vào phương thức liên kết.'
-  },
-  {
-    id: 10,
-    type: 'sequence',
-    typeLabel: 'Sắp xếp thứ tự',
-    topicId: 3,
-    prompt: 'Sắp xếp đúng trình tự quá trình chuyển hóa từ lượng sang chất theo quy luật Lượng – Chất (từ bước 1 đến bước 4):',
-    items: [
-      'Sự vật tích lũy dần về lượng trong khoảng giới hạn gọi là Độ',
-      'Lượng tích lũy đạt tới giới hạn Điểm nút',
-      'Thực hiện Bước nhảy làm chuyển hóa căn bản về Chất',
-      'Chất mới ra đời tác động trở lại làm thay đổi quy mô, nhịp điệu của Lượng'
-    ],
-    explanation: 'Trình tự chuẩn: Độ (tích lũy lượng) → Điểm nút (giới hạn) → Bước nhảy (chuyển hóa chất) → Chất mới tác động trở lại Lượng.'
-  },
-  {
-    id: 11,
-    type: 'sequence',
-    typeLabel: 'Sắp xếp thứ tự',
-    topicId: 1,
-    prompt: 'Sắp xếp đúng 3 mặt thống nhất trong quá trình phản ánh tích cực, sáng tạo của ý thức:',
-    items: [
-      'Trao đổi thông tin hai chiều giữa chủ thể và khách thể',
-      'Mô hình hóa đối tượng trong tư duy dưới dạng hình ảnh tinh thần',
-      'Hiện thực hóa tư tưởng thông qua hoạt động thực tiễn'
-    ],
-    explanation: 'Tính sáng tạo của ý thức thống nhất 3 mặt theo trình tự: Trao đổi thông tin → Mô hình hóa trong tư duy → Hiện thực hóa qua thực tiễn.'
-  },
-  {
-    id: 12,
-    type: 'matching',
-    typeLabel: 'Nối cặp',
-    topicId: 7,
-    prompt: 'Ghép mỗi khái niệm/yếu tố bên trái với nội dung tương ứng bên phải:',
-    pairs: [
-      { left: 'Đặc trưng lãnh thổ của Nhà nước', right: 'Quản lý cư dân theo đơn vị hành chính lãnh thổ' },
-      { left: 'Đặc trưng quyền lực của Nhà nước', right: 'Có bộ máy cưỡng chế chuyên nghiệp (quân đội, cảnh sát, tòa án)' },
-      { left: 'Đặc trưng tài chính của Nhà nước', right: 'Có hệ thống thuế khóa để nuôi bộ máy chính quyền' },
-      { left: 'Điểm mới Đại hội XIV (2026)', right: 'Nâng cao năng lực quản trị quốc gia và kiến tạo phát triển' }
-    ],
-    explanation: '3 đặc trưng của nhà nước gồm quản lý cư dân theo lãnh thổ, cơ quan quyền lực cưỡng chế và hệ thống thuế khóa; Đại hội XIV nhấn mạnh quản trị quốc gia & kiến tạo phát triển.'
-  },
-  {
-    id: 13,
-    type: 'matching',
-    typeLabel: 'Nối cặp',
-    topicId: 8,
-    prompt: 'Ghép các yếu tố của Tồn tại xã hội và Ý thức xã hội với nhận định đúng:',
-    pairs: [
-      { left: 'Phương thức sản xuất vật chất', right: 'Yếu tố cơ bản, quyết định nhất của Tồn tại xã hội' },
-      { left: 'YTXH lạc hậu hơn TTXH', right: 'Do thói quen, tập quán và lợi ích bảo thủ của giai cấp cũ' },
-      { left: 'YTXH vượt trước TTXH', right: 'Tư tưởng khoa học dự báo được quy luật phát triển' },
-      { left: 'YTXH tác động trở lại TTXH', right: 'Tư tưởng tiến bộ thúc đẩy, tư tưởng lạc hậu kìm hãm xã hội' }
-    ],
-    explanation: 'Tồn tại xã hội quyết định Ý thức xã hội, nhưng Ý thức xã hội có tính độc lập tương đối với 5 biểu hiện đặc trưng.'
-  },
-  {
-    id: 14,
-    type: 'fill_blanks',
-    typeLabel: 'Điền vào chỗ trống',
-    topicId: 4,
-    prompt: 'Điền các từ còn thiếu vào định nghĩa Thực tiễn (gõ chính xác vào từng ô):',
-    template: 'Thực tiễn là toàn bộ những hoạt động {{0}}, mang tính {{1}} của con người nhằm {{2}} tự nhiên và xã hội phục vụ nhân loại tiến bộ.',
+    id: 404, topicId: 4, type: 'drag_words', typeLabel: 'Kéo thả từ',
+    prompt: 'Kéo (hoặc chạm) cụm từ thích hợp để hoàn thiện định nghĩa Thực tiễn:',
+    template: 'Thực tiễn là toàn bộ những hoạt động {{0}}, mang tính {{1}} của con người nhằm {{2}} tự nhiên và xã hội.',
     answers: ['vật chất – cảm tính', 'lịch sử – xã hội', 'cải biến'],
-    hint: 'Gợi ý: vật chất – cảm tính | lịch sử – xã hội | cải biến',
-    explanation: 'Khái niệm chuẩn: "Thực tiễn là toàn bộ những hoạt động vật chất – cảm tính, mang tính lịch sử – xã hội của con người nhằm cải biến tự nhiên và xã hội phục vụ nhân loại tiến bộ."'
+    wordBank: ['vật chất – cảm tính', 'lịch sử – xã hội', 'cải biến', 'tinh thần thuần túy'],
+    explanation: 'Thực tiễn là hoạt động vật chất – cảm tính, mang tính lịch sử – xã hội nhằm cải biến tự nhiên và xã hội.'
+  },
+
+  // ================= CÂU 5 (topicId: 5) =================
+  {
+    id: 501, topicId: 5, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Trong kết cấu của Kiến trúc thượng tầng, yếu tố nào có quyền lực mạnh nhất và tác động trực tiếp nhất đến Cơ sở hạ tầng?',
+    options: ['Đạo đức', 'Nghệ thuật', 'Nhà nước', 'Tôn giáo'],
+    correctIndex: 2,
+    explanation: 'Nhà nước là thiết chế có quyền lực mạnh nhất trong kiến trúc thượng tầng.'
   },
   {
-    id: 15,
-    type: 'select_lists',
-    typeLabel: 'Chọn từ danh sách',
-    topicId: 2,
-    prompt: 'Chọn đáp án đúng từ danh sách thả xuống để hoàn thiện Nguyên lý về mối liên hệ phổ biến:',
-    template: 'Từ nguyên lý về mối liên hệ phổ biến, cần quán triệt {{0}} (chống quan điểm {{1}}, thuật ngụy biện và chủ nghĩa chiết trung) kết hợp chặt chẽ với {{2}}.',
-    answers: ['Nguyên tắc toàn diện', 'phiến diện, một chiều', 'Nguyên tắc lịch sử – cụ thể'],
-    optionsPerBlank: [
-      ['Nguyên tắc toàn diện', 'Nguyên tắc phát triển', 'Chủ nghĩa kinh nghiệm'],
-      ['phiến diện, một chiều', 'khách quan, toàn diện', 'lịch sử – cụ thể'],
-      ['Nguyên tắc lịch sử – cụ thể', 'Bệnh giáo điều', 'Chủ nghĩa duy tâm']
+    id: 502, topicId: 5, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Kiến trúc thượng tầng luôn tác động cùng chiều thúc đẩy sự phát triển của cơ sở hạ tầng."',
+    correctBool: false,
+    explanation: 'SAI. KTTT có thể thúc đẩy (nếu phù hợp quy luật kinh tế) hoặc kìm hãm (nếu lạc hậu, ngược chiều).'
+  },
+  {
+    id: 503, topicId: 5, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'Cơ sở hạ tầng được hợp thành bởi toàn bộ những ... của một xã hội (3 chữ):',
+    answer: 'QUAN HỆ SẢN XUẤT',
+    hintIndices: [0, 5, 8],
+    explanation: 'CSHT là toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế của xã hội.'
+  },
+  {
+    id: 504, topicId: 5, type: 'matching', typeLabel: 'Nối cặp',
+    prompt: 'Ghép 3 thành phần của Cơ sở hạ tầng với tính chất tương ứng:',
+    pairs: [
+      { left: 'QHSX thống trị', right: 'Giữ vai trò chủ đạo, đặc trưng cho xã hội đương thời' },
+      { left: 'QHSX tàn dư', right: 'Di tích còn sót lại của xã hội cũ' },
+      { left: 'QHSX mầm mống', right: 'Yếu tố mới báo hiệu xã hội tương lai' }
     ],
-    explanation: 'Ý nghĩa phương pháp luận của Nguyên lý mối liên hệ phổ biến gồm Nguyên tắc toàn diện và Nguyên tắc lịch sử – cụ thể.'
+    explanation: 'CSHT gồm QHSX thống trị, QHSX tàn dư và QHSX mầm mống.'
+  },
+
+  // ================= CÂU 6 (topicId: 6) =================
+  {
+    id: 601, topicId: 6, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'Dân tộc có mấy đặc trưng cơ bản theo Giáo trình Triết học Mác – Lênin? (Nhập chữ số)',
+    answer: '5',
+    hintIndices: [],
+    explanation: 'Dân tộc có 5 đặc trưng cơ bản.'
   },
   {
-    id: 16,
-    type: 'drag_words',
-    typeLabel: 'Kéo thả từ',
-    topicId: 5,
-    prompt: 'Kéo (hoặc chạm) các cụm từ bên dưới thả vào đúng chỗ trống trong đoạn văn về CSHT & KTTT:',
-    template: 'Trong đời sống xã hội, {{0}} giữ vai trò quyết định đối với {{1}}; trong kiến trúc thượng tầng, {{2}} có quyền lực mạnh nhất. Ý nghĩa phương pháp luận là giải quyết đúng quan hệ giữa {{3}} và chính trị.',
-    answers: ['cơ sở hạ tầng', 'kiến trúc thượng tầng', 'Nhà nước', 'kinh tế'],
-    wordBank: ['cơ sở hạ tầng', 'kiến trúc thượng tầng', 'Nhà nước', 'kinh tế', 'văn hóa', 'tư tưởng'],
-    explanation: 'CSHT (cơ cấu kinh tế) quyết định KTTT; Nhà nước là bộ phận quyền lực nhất của KTTT; ý nghĩa PPL là giải quyết đúng quan hệ kinh tế – chính trị.'
-  },
-  {
-    id: 17,
-    type: 'drag_words',
-    typeLabel: 'Kéo thả từ',
-    topicId: 7,
-    prompt: 'Kéo (hoặc chạm) các cụm từ để hoàn thiện nội dung Đại hội XIV (2026) về Nhà nước pháp quyền XHCN Việt Nam:',
-    template: 'Văn kiện Đại hội XIV nhấn mạnh nâng cao năng lực {{0}} và kiến tạo phát triển; tăng cường {{1}} giữa lập pháp, hành pháp, tư pháp; cụ thể hóa cơ chế “{{2}}, Nhà nước quản lý, {{3}}”.',
-    answers: ['quản trị quốc gia', 'kiểm soát quyền lực', 'Đảng lãnh đạo', 'Nhân dân làm chủ'],
-    wordBank: ['quản trị quốc gia', 'kiểm soát quyền lực', 'Đảng lãnh đạo', 'Nhân dân làm chủ', 'tam quyền phân lập'],
-    explanation: 'Đây là điểm mới nổi bật của Văn kiện Đại hội XIV (2026) trong phần liên hệ Câu 7.'
-  },
-  {
-    id: 18,
-    type: 'likert',
-    typeLabel: 'Thang đo tự đánh giá',
-    topicId: 0,
-    prompt: 'Tự đánh giá mức độ tự tin của bạn đối với 8 câu hỏi Tự luận trọng tâm (1: Chưa nhớ → 5: Rất vững):',
-    statements: [
-      'Câu 1: Nguồn gốc, bản chất ý thức & quan hệ vật chất – ý thức',
-      'Câu 2: Nguyên lý mối liên hệ phổ biến & ý nghĩa PPL',
-      'Câu 3: Quy luật Lượng – Chất & ý nghĩa PPL',
-      'Câu 4: Thực tiễn & vai trò thực tiễn đối với nhận thức',
-      'Câu 5: Biện chứng Cơ sở hạ tầng & Kiến trúc thượng tầng',
-      'Câu 6: Khái niệm & 5 đặc trưng của Dân tộc',
-      'Câu 7: Đặc trưng, chức năng Nhà nước & liên hệ Đại hội XIV',
-      'Câu 8: Tính độc lập tương đối của Ý thức xã hội'
+    id: 602, topicId: 6, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn các đặc trưng cơ bản của Dân tộc:',
+    options: [
+      'Cộng đồng ổn định trên lãnh thổ thống nhất',
+      'Thống nhất về ngôn ngữ và kinh tế',
+      'Bắt buộc cùng một tôn giáo duy nhất',
+      'Bền vững về văn hóa, tâm lý và tính cách',
+      'Có một nhà nước và pháp luật thống nhất'
     ],
-    explanation: 'Bảng tự đánh giá giúp bạn nhận diện nhanh những câu còn yếu (mức 1–3) để quay lại ôn kỹ ở tab Đề cương 8 câu và Thẻ ghi nhớ.'
+    correctIndices: [0, 1, 3, 4],
+    explanation: '5 đặc trưng của dân tộc gồm lãnh thổ, ngôn ngữ, kinh tế, văn hóa–tâm lý–tính cách, và nhà nước–pháp luật (không bắt buộc cùng tôn giáo).'
+  },
+  {
+    id: 603, topicId: 6, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Theo nghĩa hẹp, dân tộc dùng để chỉ một cộng đồng tộc người (như 54 dân tộc anh em ở Việt Nam)."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Nghĩa rộng chỉ quốc gia – dân tộc; nghĩa hẹp chỉ cộng đồng tộc người.'
+  },
+  {
+    id: 604, topicId: 6, type: 'fill_blanks', typeLabel: 'Điền vào chỗ trống',
+    prompt: 'Hoàn thiện đặc trưng thứ 4 của dân tộc:',
+    template: 'Dân tộc là một cộng đồng bền vững về {{0}}, {{1}} và tính cách.',
+    answers: ['văn hóa', 'tâm lý'],
+    hint: 'Gợi ý: văn hóa | tâm lý',
+    explanation: 'Đặc trưng thứ 4: bền vững về văn hóa, tâm lý và tính cách.'
+  },
+
+  // ================= CÂU 7 (topicId: 7) =================
+  {
+    id: 701, topicId: 7, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn 3 đặc trưng cơ bản của Nhà nước:',
+    options: [
+      'Quản lý cư dân trên một vùng lãnh thổ nhất định',
+      'Quản lý cư dân hoàn toàn theo huyết thống',
+      'Có hệ thống cơ quan quyền lực chuyên nghiệp mang tính cưỡng chế',
+      'Có hệ thống thuế khóa để nuôi bộ máy chính quyền'
+    ],
+    correctIndices: [0, 2, 3],
+    explanation: '3 đặc trưng của nhà nước: lãnh thổ, quyền lực cưỡng chế chuyên nghiệp, và hệ thống thuế khóa.'
+  },
+  {
+    id: 702, topicId: 7, type: 'matching', typeLabel: 'Nối cặp',
+    prompt: 'Ghép các chức năng và điểm mới Đại hội XIV (2026) về Nhà nước:',
+    pairs: [
+      { left: 'Chức năng thống trị chính trị', right: 'Bảo vệ quyền lực và lợi ích của giai cấp thống trị' },
+      { left: 'Chức năng xã hội', right: 'Quản lý, điều hành các công việc chung của xã hội' },
+      { left: 'Điểm mới Đại hội XIV (2026)', right: 'Nâng cao năng lực quản trị quốc gia & kiến tạo phát triển' }
+    ],
+    explanation: 'Nhà nước vừa có chức năng thống trị chính trị vừa có chức năng xã hội; Đại hội XIV nhấn mạnh quản trị quốc gia và kiến tạo phát triển.'
+  },
+  {
+    id: 703, topicId: 7, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'Cơ chế vận hành Nhà nước pháp quyền XHCN Việt Nam: “Đảng lãnh đạo, Nhà nước quản lý, ...” (4 chữ):',
+    answer: 'NHÂN DÂN LÀM CHỦ',
+    hintIndices: [0, 5, 9],
+    explanation: 'Cơ chế chuẩn: “Đảng lãnh đạo, Nhà nước quản lý, Nhân dân làm chủ”.'
+  },
+  {
+    id: 704, topicId: 7, type: 'drag_words', typeLabel: 'Kéo thả từ',
+    prompt: 'Kéo (hoặc chạm) các cụm từ để hoàn thiện nội dung Đại hội XIV (2026):',
+    template: 'Đại hội XIV nhấn mạnh nâng cao năng lực {{0}} và kiến tạo phát triển; tăng cường {{1}} giữa lập pháp, hành pháp, tư pháp.',
+    answers: ['quản trị quốc gia', 'kiểm soát quyền lực'],
+    wordBank: ['quản trị quốc gia', 'kiểm soát quyền lực', 'tam quyền phân lập'],
+    explanation: 'Văn kiện Đại hội XIV nhấn mạnh quản trị quốc gia, kiến tạo phát triển và kiểm soát quyền lực.'
+  },
+
+  // ================= CÂU 8 (topicId: 8) =================
+  {
+    id: 801, topicId: 8, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn 3 yếu tố cơ bản cấu thành Tồn tại xã hội (TTXH):',
+    options: [
+      'Phương thức sản xuất vật chất',
+      'Hệ tư tưởng chính trị và pháp quyền',
+      'Điều kiện tự nhiên – hoàn cảnh địa lý',
+      'Dân số và mật độ dân số'
+    ],
+    correctIndices: [0, 2, 3],
+    explanation: 'Tồn tại xã hội gồm: Phương thức sản xuất vật chất (cơ bản nhất), điều kiện tự nhiên–địa lý, và dân số–mật độ dân số.'
+  },
+  {
+    id: 802, topicId: 8, type: 'crossword_short', typeLabel: 'Ô chữ trả lời ngắn',
+    prompt: 'Ý thức xã hội có mấy biểu hiện tính độc lập tương đối? (Nhập chữ số)',
+    answer: '5',
+    hintIndices: [],
+    explanation: 'Có 5 biểu hiện: lạc hậu hơn TTXH, vượt trước TTXH, tính kế thừa, tác động qua lại giữa các hình thái YTXH, và tác động trở lại TTXH.'
+  },
+  {
+    id: 803, topicId: 8, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Ý thức xã hội luôn biến đổi đồng thời và ngang bằng với sự biến đổi của tồn tại xã hội."',
+    correctBool: false,
+    explanation: 'SAI. Ý thức xã hội thường lạc hậu hơn tồn tại xã hội (biến đổi chậm hơn) hoặc có thể vượt trước tồn tại xã hội.'
+  },
+  {
+    id: 804, topicId: 8, type: 'drag_words', typeLabel: 'Kéo thả từ',
+    prompt: 'Kéo (hoặc chạm) cụm từ để hoàn thiện 5 biểu hiện tính độc lập tương đối của Ý thức xã hội:',
+    template: 'YTXH thường {{0}} hơn TTXH; có thể {{1}} TTXH; có {{2}}; tác động qua lại giữa các hình thái YTXH; và {{3}} trở lại TTXH.',
+    answers: ['lạc hậu', 'vượt trước', 'tính kế thừa', 'tác động'],
+    wordBank: ['lạc hậu', 'vượt trước', 'tính kế thừa', 'tác động', 'tách rời'],
+    explanation: 'Đây là 5 biểu hiện tính độc lập tương đối của ý thức xã hội.'
   }
 ];
