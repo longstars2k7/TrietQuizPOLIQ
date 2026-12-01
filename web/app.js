@@ -239,6 +239,7 @@
     essayPracticeId: 1,
     essayShowRubric: false,
     essayRubricChecked: {},
+    essayArena: null,
     syncBusy: false,
     syncStatusText: '',
     arena: null,
@@ -1653,17 +1654,19 @@
       const userStr = normalizeCrossword(ans || '');
       const userChars = Array.from(userStr);
       bodyHtml = `
-        <div class="cw-grid">
+        <div class="cw-grid" data-qid="${q.id}">
           ${targetChars.map((ch, idx) => {
             if (ch === ' ') return `<span class="cw-cell space"></span>`;
             const isHint = hintSet.has(idx);
             const typed = userChars[idx] || '';
-            const disp = typed || (isHint ? ch : '');
-            const cls = isHint ? 'cw-cell hint' : typed ? 'cw-cell filled' : 'cw-cell';
-            return `<span class="${cls}">${escapeHtml(disp)}</span>`;
+            const val = isHint ? ch : (typed === ' ' ? '' : typed);
+            const cls = isHint ? 'cw-cell-input hint' : val ? 'cw-cell-input filled' : 'cw-cell-input';
+            return `<input type="text" maxlength="1" class="${cls}" data-qid="${q.id}" data-cidx="${idx}" value="${escapeHtml(val)}" ${isHint ? 'readonly tabindex="-1"' : ''} aria-label="Ô chữ ${idx + 1}" />`;
           }).join('')}
         </div>
-        <input type="text" class="input-box eq-cw-input" data-qid="${q.id}" placeholder="Nhập đáp án ô chữ (có dấu hoặc không dấu)..." value="${escapeHtml(ans || '')}" />
+        <div style="font-size:12px;color:var(--on-surface-muted);">
+          Nhập trực tiếp từng chữ cái/chữ số vào các ô trống (các ô màu tím là gợi ý sẵn).
+        </div>
       `;
     } else if (q.type === 'sequence') {
       bodyHtml = `
@@ -1797,40 +1800,124 @@
               </div>
             </div>
 
-            ${expanded ? `
+            ${expanded && unlocked ? `
               <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;display:flex;flex-direction:column;gap:12px;">
-                <div style="font-weight:800;font-size:14px;color:var(--primary);">
-                  Bài tập ôn luyện đa dạng (${qs.correctCount}/${qs.total} câu đúng — ${qs.pct}%)
+                <div style="padding:10px 12px;border-radius:12px;background:rgba(0,196,125,0.14);border:1.5px solid var(--emerald);color:var(--emerald-dark);font-weight:700;font-size:13px;">
+                  Đã đạt ${qs.pct}% (≥ 50%) — Đáp án tự luận hoàn chỉnh đã được mở khóa!
                 </div>
-                ${qs.qs.map((q) => renderSingleEssayQuizCardHtml(q, ep)).join('')}
-
-                ${unlocked ? `
-                  <div style="padding:10px 12px;border-radius:12px;background:rgba(0,196,125,0.14);border:1.5px solid var(--emerald);color:var(--emerald-dark);font-weight:700;font-size:13px;">
-                    Đã đạt ${qs.pct}% (≥ 50%) — Đáp án tự luận hoàn chỉnh đã được mở khóa!
+                ${t.sections.map((sec) => `
+                  <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
+                    <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
+                    ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${escapeHtml(b)}</div>`).join('')}
                   </div>
-                  ${t.sections.map((sec) => `
-                    <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
-                      <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
-                      ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${escapeHtml(b)}</div>`).join('')}
-                    </div>
-                  `).join('')}
-                  <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="width:100%;">
+                `).join('')}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="flex:1;">
                     ${isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc câu này'}
                   </button>
-                ` : `
-                  <div style="padding:14px;border-radius:14px;background:var(--surface-variant);border:1.5px dashed var(--outline);text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;">
-                    <span style="color:var(--primary);">${svgIcon('lock', 24)}</span>
-                    <div style="font-weight:800;font-size:14px;color:var(--primary);">Đáp án tự luận chi tiết đang khóa</div>
-                    <div style="font-size:12.5px;color:var(--on-surface-muted);line-height:1.45;">
-                      Trả lời đúng tối thiểu <strong>50%</strong> (${Math.ceil(qs.total / 2)}/${qs.total} câu) ở phần bài tập phía trên để mở khóa đáp án tự luận hoàn chỉnh của câu này.
-                    </div>
-                  </div>
-                `}
+                  <button class="btn btn-outline essay-review-quiz-btn" data-topic-id="${t.id}" style="flex:1;">
+                    Xem lại các câu hỏi vừa đã trả lời
+                  </button>
+                </div>
               </div>
             ` : ''}
           </div>
         `;
       }).join('')}
+    `;
+  }
+
+  function startEssayUnlockArena(topicId) {
+    const topic = ESSAY_TOPICS.find((t) => t.id === topicId);
+    const qs = ESSAY_QUIZ.filter((q) => q.topicId === topicId);
+    if (!topic || !qs.length) return;
+    ui.essayArena = {
+      topicId,
+      topicTitle: topic.title,
+      questions: qs,
+      currentIndex: 0,
+      isFinished: false
+    };
+    ui.route = 'essayArena';
+    render();
+  }
+
+  function renderEssayArena() {
+    const ea = ui.essayArena;
+    if (!ea) return '';
+    const ep = store.essayProgress;
+
+    if (ea.isFinished) {
+      const qs = getTopicQuizStats(ea.topicId, ep);
+      const unlocked = qs.pct >= 50;
+      return `
+        <div class="arena-screen">
+          ${textbookWavesSvg()}
+          <div class="arena-inner" style="padding-top:24px;">
+            <div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;">
+              <span class="pill" style="background:${unlocked ? 'rgba(0,196,125,0.16)' : 'rgba(217,139,0,0.16)'};color:${unlocked ? 'var(--emerald-dark)' : 'var(--gold-dark)'};">
+                ${unlocked ? 'Đã mở khóa Đáp án Tự luận!' : 'Chưa đủ 50% để mở khóa'}
+              </span>
+              <h2 class="h-display" style="font-size:21px;color:var(--primary);line-height:1.35;">${escapeHtml(ea.topicTitle)}</h2>
+              ${renderMasteryRingSvg(
+                qs.pct / 100,
+                110,
+                10,
+                unlocked ? 'var(--emerald)' : 'var(--gold)',
+                `<span class="mono" style="font-size:24px;font-weight:800;">${qs.pct}%</span>
+                 <span style="font-size:11px;color:var(--on-surface-muted);">${qs.correctCount}/${qs.total} câu</span>`
+              )}
+              <div style="font-size:13.5px;color:var(--on-surface-muted);line-height:1.5;">
+                ${unlocked
+                  ? 'Chúc mừng! Bạn đã đạt từ 50% trở lên và mở khóa toàn bộ đáp án tự luận chi tiết của câu này.'
+                  : 'Bạn cần trả lời đúng tối thiểu 50% số câu hỏi để mở khóa đáp án tự luận chi tiết.'}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
+                ${unlocked ? `
+                  <button class="btn btn-primary" id="btn-ea-view-answer" style="flex:1;">Xem Đáp án Tự luận ngay</button>
+                ` : `
+                  <button class="btn btn-crimson" id="btn-ea-retry" style="flex:1;">Làm lại để mở khóa</button>
+                `}
+                <button class="btn btn-outline" id="btn-ea-back" style="flex:1;">Về Đề cương 8 câu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const q = ea.questions[ea.currentIndex];
+    const total = ea.questions.length;
+    const progressPct = Math.round(((ea.currentIndex + 1) * 100) / total);
+    const checked = !!ui.essayQuizChecked[q.id];
+
+    return `
+      <div class="arena-screen">
+        ${textbookWavesSvg()}
+        <div class="arena-inner">
+          <div class="arena-hud">
+            <button class="icon-btn" id="btn-ea-exit" title="Thoát" style="width:44px;height:44px;">${svgIcon('close', 20)}</button>
+            <div class="hud-pill mono">Câu ${ea.currentIndex + 1}/${total}</div>
+            <div class="hud-pill" style="color:var(--primary);">Mở khóa Câu ${ea.topicId}</div>
+          </div>
+
+          <div class="progress-track" style="height:8px;">
+            <div class="progress-fill" style="width:${progressPct}%;background:var(--primary);"></div>
+          </div>
+
+          <div class="question-stage-card">
+            <div style="font-size:12px;font-weight:700;color:var(--on-surface-muted);">
+              ${escapeHtml(ea.topicTitle)}
+            </div>
+            ${renderSingleEssayQuizCardHtml(q, ep)}
+            ${checked ? `
+              <button class="btn btn-primary" id="btn-ea-next" style="width:100%;">
+                ${ea.currentIndex + 1 < total ? 'Câu tiếp theo' : 'Xem kết quả mở khóa'} ${svgIcon('arrowRight', 18)}
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -2712,7 +2799,7 @@
 
         <!-- Footer -->
         <div class="card" style="text-align:center;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.5.5</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.5.6</div>
           <div style="font-size:12.5px;font-weight:600;">Ứng dụng nội bộ được phát triển bởi:</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--on-surface-muted);">
             <span>Phiên bản Android:</span>
@@ -3075,6 +3162,12 @@
       return;
     }
 
+    if (ui.route === 'essayArena') {
+      root.innerHTML = renderEssayArena();
+      bindEssayArenaEvents();
+      return;
+    }
+
     const stats = computeStats();
     let pageHtml = '';
     if (ui.route === 'home') pageHtml = renderHome(stats);
@@ -3274,8 +3367,72 @@
     document.querySelectorAll('.essay-topic-header').forEach((hdr) => {
       hdr.addEventListener('click', () => {
         const id = Number(hdr.dataset.topicId);
+        const qs = getTopicQuizStats(id, store.essayProgress);
+        if (qs.pct < 50) {
+          const topic = ESSAY_TOPICS.find((t) => t.id === id);
+          openModal(`
+            <h3 class="h-title" style="font-size:19px;color:var(--primary);">Mở khóa Đáp án Tự luận</h3>
+            <div style="font-weight:700;font-size:14px;line-height:1.45;">${escapeHtml(topic?.title || `Câu ${id}`)}</div>
+            <p style="margin:0;font-size:13.5px;color:var(--on-surface-muted);line-height:1.5;">
+              Bạn phải trả lời đúng tối thiểu <strong>50%</strong> (${Math.ceil(qs.total / 2)}/${qs.total} câu) ở các dạng câu hỏi ôn tập thì mới mở khóa được câu trả lời tự luận hoàn chỉnh!
+            </p>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+              <button class="btn btn-outline" id="m-ea-cancel">Hủy</button>
+              <button class="btn btn-primary" id="m-ea-start">Bắt đầu trả lời mở khóa</button>
+            </div>
+          `, () => {
+            document.getElementById('m-ea-cancel').onclick = closeModal;
+            document.getElementById('m-ea-start').onclick = () => {
+              closeModal();
+              startEssayUnlockArena(id);
+            };
+          });
+          return;
+        }
         ui.essayExpandedId = ui.essayExpandedId === id ? null : id;
         render();
+      });
+    });
+
+    document.querySelectorAll('.essay-review-quiz-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.topicId);
+        const topic = ESSAY_TOPICS.find((t) => t.id === id);
+        const qs = getTopicQuizStats(id, store.essayProgress);
+        const correctSet = new Set(store.essayProgress.quizCorrectIds || []);
+        openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h3 class="h-title" style="font-size:18px;">Xem lại câu hỏi mở khóa</h3>
+              <div style="font-size:12.5px;color:var(--on-surface-muted);">${escapeHtml(topic?.title || `Câu ${id}`)} (${qs.correctCount}/${qs.total} — ${qs.pct}%)</div>
+            </div>
+            <button class="icon-btn" id="m-eqrev-close">${svgIcon('close', 20)}</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${qs.qs.map((q, idx) => {
+              const ok = correctSet.has(q.id);
+              return `
+                <div class="card" style="padding:12px;border-color:${ok ? 'rgba(0,196,125,0.5)' : 'var(--outline)'};display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;">
+                    <span class="pill" style="background:var(--primary-container);color:var(--primary);">Câu ${idx + 1} • ${escapeHtml(q.typeLabel)}</span>
+                    <span style="color:${ok ? 'var(--emerald-dark)' : 'var(--on-surface-muted)'};">${ok ? 'Đã đạt ✓' : 'Chưa đạt'}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:13.5px;">${escapeHtml(q.prompt)}</div>
+                  <div style="font-size:12.5px;padding:8px 10px;border-radius:10px;background:var(--surface-variant);line-height:1.45;">
+                    <strong>Giải thích:</strong> ${escapeHtml(q.explanation)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <button class="btn btn-primary" id="m-eqrev-retry" style="width:100%;">Làm lại bộ câu hỏi mở khóa</button>
+        `, () => {
+          document.getElementById('m-eqrev-close').onclick = closeModal;
+          document.getElementById('m-eqrev-retry').onclick = () => {
+            closeModal();
+            startEssayUnlockArena(id);
+          };
+        }, true);
       });
     });
 
@@ -3353,7 +3510,10 @@
       render();
     });
 
-    // Per-topic interactive quiz controls inside Đề cương 8 câu
+    bindEssayQuestionControls();
+  }
+
+  function bindEssayQuestionControls() {
     const findQ = (qid) => ESSAY_QUIZ.find((x) => x.id === Number(qid));
 
     document.querySelectorAll('.eq-mc-btn').forEach((btn) => {
@@ -3385,28 +3545,47 @@
       });
     });
 
-    document.querySelectorAll('.eq-cw-input').forEach((inp) => {
+    document.querySelectorAll('.cw-cell-input').forEach((inp) => {
+      const syncCrosswordValue = (qid) => {
+        const q = findQ(qid);
+        const grid = inp.closest('.cw-grid');
+        if (!q || !grid) return;
+        const targetChars = Array.from(q.answer);
+        const hintSet = new Set(q.hintIndices || []);
+        const built = targetChars.map((ch, idx) => {
+          if (ch === ' ') return ' ';
+          if (hintSet.has(idx)) return ch;
+          const cell = grid.querySelector(`.cw-cell-input[data-cidx="${idx}"]`);
+          return (cell?.value || '').trim().toUpperCase() || ' ';
+        }).join('');
+        ui.essayQuizAnswers[qid] = built;
+        ui.essayQuizChecked[qid] = false;
+      };
+
       inp.addEventListener('input', () => {
         const qid = Number(inp.dataset.qid);
-        ui.essayQuizAnswers[qid] = inp.value;
-        ui.essayQuizChecked[qid] = false;
-        const q = findQ(qid);
-        const grid = inp.previousElementSibling;
-        if (q && grid && grid.classList.contains('cw-grid')) {
-          const targetChars = Array.from(q.answer);
-          const hintSet = new Set(q.hintIndices || []);
-          const userChars = Array.from(normalizeCrossword(inp.value));
-          const cells = grid.querySelectorAll('.cw-cell:not(.space)');
-          let ci = 0;
-          targetChars.forEach((ch, idx) => {
-            if (ch === ' ') return;
-            const cell = cells[ci++];
-            if (!cell) return;
-            const isHint = hintSet.has(idx);
-            const typed = userChars[idx] || '';
-            cell.textContent = typed || (isHint ? ch : '');
-            cell.className = isHint ? 'cw-cell hint' : typed ? 'cw-cell filled' : 'cw-cell';
-          });
+        if (inp.readOnly) return;
+        const v = inp.value.slice(-1).toUpperCase();
+        inp.value = v;
+        inp.classList.toggle('filled', !!v);
+        syncCrosswordValue(qid);
+        if (v) {
+          const grid = inp.closest('.cw-grid');
+          const editables = Array.from(grid.querySelectorAll('.cw-cell-input:not([readonly])'));
+          const pos = editables.indexOf(inp);
+          if (pos >= 0 && pos + 1 < editables.length) editables[pos + 1].focus();
+        }
+      });
+
+      inp.addEventListener('keydown', (e) => {
+        if (inp.readOnly) return;
+        if (e.key === 'Backspace' && !inp.value) {
+          const grid = inp.closest('.cw-grid');
+          const editables = Array.from(grid.querySelectorAll('.cw-cell-input:not([readonly])'));
+          const pos = editables.indexOf(inp);
+          if (pos > 0) {
+            editables[pos - 1].focus();
+          }
         }
       });
     });
@@ -3538,63 +3717,48 @@
       });
     });
 
-    document.getElementById('btn-eq-prev')?.addEventListener('click', () => {
-      if (!eqList.length) return;
-      ui.essayQuizIdx = (ui.essayQuizIdx - 1 + eqList.length) % eqList.length;
+  }
+
+  function bindEssayArenaEvents() {
+    const ea = ui.essayArena;
+    if (!ea) return;
+
+    document.getElementById('btn-ea-exit')?.addEventListener('click', () => {
+      ui.essayArena = null;
+      ui.route = 'essay';
       render();
     });
 
-    document.getElementById('btn-eq-next')?.addEventListener('click', () => {
-      if (!eqList.length) return;
-      ui.essayQuizIdx = (ui.essayQuizIdx + 1) % eqList.length;
+    document.getElementById('btn-ea-next')?.addEventListener('click', () => {
+      if (ea.currentIndex + 1 < ea.questions.length) {
+        ea.currentIndex += 1;
+      } else {
+        ea.isFinished = true;
+      }
       render();
     });
 
-    // Practice writing & rubric mode
-    document.querySelectorAll('.essay-practice-topic-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ui.essayPracticeId = Number(btn.dataset.topic);
-        ui.essayShowRubric = false;
-        render();
-      });
-    });
-
-    document.getElementById('btn-essay-random-draw')?.addEventListener('click', () => {
-      if (!ESSAY_TOPICS.length) return;
-      const picked = ESSAY_TOPICS[Math.floor(Math.random() * ESSAY_TOPICS.length)];
-      ui.essayPracticeId = picked.id;
-      ui.essayShowRubric = false;
-      render();
-      showToast(`Đã bốc ngẫu nhiên Câu ${picked.id}`);
-    });
-
-    document.getElementById('essay-draft-input')?.addEventListener('input', (e) => {
-      store.essayProgress.drafts[ui.essayPracticeId] = e.target.value;
-      saveStore();
-    });
-
-    document.getElementById('btn-essay-toggle-rubric')?.addEventListener('click', () => {
-      ui.essayShowRubric = !ui.essayShowRubric;
+    document.getElementById('btn-ea-view-answer')?.addEventListener('click', () => {
+      const tId = ea.topicId;
+      ui.essayArena = null;
+      ui.route = 'essay';
+      ui.essayMode = 'outline';
+      ui.essayExpandedId = tId;
       render();
     });
 
-    document.getElementById('btn-essay-clear-draft')?.addEventListener('click', () => {
-      store.essayProgress.drafts[ui.essayPracticeId] = '';
-      ui.essayRubricChecked[ui.essayPracticeId] = {};
-      saveStore();
-      render();
-      showToast('Đã xóa bài nháp');
+    document.getElementById('btn-ea-retry')?.addEventListener('click', () => {
+      startEssayUnlockArena(ea.topicId);
     });
 
-    document.querySelectorAll('.essay-rubric-check').forEach((chk) => {
-      chk.addEventListener('change', () => {
-        const topicId = Number(chk.dataset.topic);
-        const idx = Number(chk.dataset.idx);
-        const prev = ui.essayRubricChecked[topicId] || {};
-        ui.essayRubricChecked[topicId] = { ...prev, [idx]: chk.checked };
-        render();
-      });
+    document.getElementById('btn-ea-back')?.addEventListener('click', () => {
+      ui.essayArena = null;
+      ui.route = 'essay';
+      ui.essayMode = 'outline';
+      render();
     });
+
+    bindEssayQuestionControls();
   }
 
   function bindStatsEvents() {
@@ -3692,7 +3856,7 @@
               </div>
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
             ${recs.length === 0 ? `<div style="color:var(--on-surface-muted);font-size:13.5px;">Chưa có dữ liệu chi tiết từng câu.</div>` : recs.map((r) => {
               const q = QUESTIONS_BY_ID[r.qId];
               if (!q) return '';
