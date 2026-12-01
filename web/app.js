@@ -111,6 +111,11 @@
     return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
   }
 
+  function currentStudyDayOfWeek() {
+    const d = new Date().getDay();
+    return d === 0 ? 7 : d;
+  }
+
   function defaultStore() {
     return {
       profile: {
@@ -140,8 +145,8 @@
         lastPracticeEpochDay: -1
       },
       studyGoal: {
-        dailyTargetMinutes: 30,
-        selectedDaysOfWeek: [1, 2, 3, 4, 5, 6, 7],
+        dailyTargetMinutes: 90,
+        selectedDaysOfWeek: [currentStudyDayOfWeek()],
         notificationsEnabled: false,
         reminderHour: 20,
         reminderMinute: 0,
@@ -194,7 +199,11 @@
         progressMap: parsed.progressMap || {},
         sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
         gamification: { ...base.gamification, ...(parsed.gamification || {}) },
-        studyGoal: { ...base.studyGoal, ...(parsed.studyGoal || {}) },
+        studyGoal: (() => {
+          const mergedGoal = { ...base.studyGoal, ...(parsed.studyGoal || {}) };
+          if (![60, 90, 120].includes(mergedGoal.dailyTargetMinutes)) mergedGoal.dailyTargetMinutes = 90;
+          return mergedGoal;
+        })(),
         studyTime: mergedStudyTime,
         syncConfig: { ...base.syncConfig, ...(parsed.syncConfig || {}) },
         essayProgress: {
@@ -1337,7 +1346,7 @@
           <div class="splash-emblem">${svgIcon('bank', 42)}</div>
           <div class="ribbon-tag">GIÁO TRÌNH</div>
           <h1 class="splash-title">Triết học Mác - Lênin</h1>
-          <p style="margin:0;color:var(--on-surface-muted);font-size:15px;">Ứng dụng ôn tập trắc nghiệm chuẩn 300 câu</p>
+          <p style="margin:0;color:var(--on-surface-muted);font-size:15px;max-width:460px;">Hỗ trợ ôn luyện thi cuối kì học phần Triết học Mác - Lênin cho sinh viên trường Đại học Hạ Long</p>
           <div class="splash-progress-track"><div class="splash-progress-fill"></div></div>
           <div style="font-weight:700;font-size:13px;color:var(--primary);">Đang mở ứng dụng...</div>
         </div>
@@ -1900,60 +1909,32 @@
   }
 
   function renderEssayOutlineMode(ep) {
-    const topicProgressList = ESSAY_TOPICS.map((t) => {
-      const qs = getTopicQuizStats(t.id, ep);
-      const isMastered = ep.masteredTopics.includes(t.id);
-      const masteredPct = isMastered ? 100 : 0;
-      const avgPct = Math.round((qs.pct + masteredPct) / 2);
-      return { topic: t, qs, isMastered, avgPct, unlocked: qs.pct >= 50 };
-    });
-
-    const overallAvgPct = topicProgressList.length
-      ? Math.round(topicProgressList.reduce((acc, item) => acc + item.avgPct, 0) / topicProgressList.length)
-      : 0;
-    const masteredCount = topicProgressList.filter((x) => x.isMastered).length;
-    const unlockedCount = topicProgressList.filter((x) => x.unlocked).length;
+    const masteredCount = ep.masteredTopics.length;
+    const totalTopics = ESSAY_TOPICS.length;
+    const overallPct = totalTopics > 0 ? Math.round((masteredCount * 100) / totalTopics) : 0;
 
     return `
-      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;align-items:center;gap:16px;">
-          ${renderMasteryRingSvg(
-            overallAvgPct / 100,
-            88,
-            9,
-            overallAvgPct >= 75 ? 'var(--emerald)' : overallAvgPct >= 40 ? 'var(--primary)' : 'var(--gold)',
-            `<span class="mono" style="font-size:19px;font-weight:800;">${overallAvgPct}%</span>
-             <span style="font-size:10px;color:var(--on-surface-muted);">tổng hợp</span>`
-          )}
-          <div style="flex:1;min-width:0;">
-            <div class="h-title" style="font-size:16px;">Tiến độ thuộc 8 câu trọng tâm</div>
-            <div style="font-size:12.5px;color:var(--on-surface-muted);margin-top:4px;line-height:1.45;">
-              Trung bình giữa bài tập mở khóa &amp; đánh dấu đã thuộc:
-              <br /><strong>${unlockedCount}/8</strong> câu đã mở khóa • <strong>${masteredCount}/8</strong> câu đã thuộc
-            </div>
-          </div>
-        </div>
-
-        <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;">
-          <div style="font-size:12px;font-weight:700;color:var(--on-surface-muted);margin-bottom:8px;">Biểu đồ % hoàn thành từng câu (Câu 1 – Câu 8)</div>
-          <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:86px;">
-            ${topicProgressList.map((item) => {
-              const barH = Math.max(8, Math.round((item.avgPct * 56) / 100));
-              const barColor = item.avgPct >= 100 ? 'var(--emerald)' : item.avgPct >= 50 ? 'var(--primary)' : item.avgPct > 0 ? 'var(--gold)' : 'rgba(185,166,219,0.4)';
-              return `
-                <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-                  <span class="mono" style="font-size:10px;font-weight:700;color:var(--on-surface-muted);">${item.avgPct}%</span>
-                  <div style="width:100%;max-width:22px;height:${barH}px;border-radius:6px 6px 3px 3px;background:${barColor};transition:height 0.25s ease;"></div>
-                  <span class="mono" style="font-size:10.5px;font-weight:800;color:var(--primary);">C${item.topic.id}</span>
-                </div>
-              `;
-            }).join('')}
+      <div class="card" style="display:flex;align-items:center;gap:16px;">
+        ${renderMasteryRingSvg(
+          overallPct / 100,
+          88,
+          9,
+          overallPct >= 75 ? 'var(--emerald)' : overallPct >= 40 ? 'var(--primary)' : 'var(--gold)',
+          `<span class="mono" style="font-size:19px;font-weight:800;">${overallPct}%</span>
+           <span style="font-size:10px;color:var(--on-surface-muted);">hoàn thành</span>`
+        )}
+        <div style="flex:1;min-width:0;">
+          <div class="h-title" style="font-size:16px;">Tiến độ hoàn thành</div>
+          <div style="font-size:12.5px;color:var(--on-surface-muted);margin-top:4px;line-height:1.45;">
+            Đã thuộc <strong>${masteredCount}/${totalTopics}</strong> câu tự luận trọng tâm (${overallPct}%)
           </div>
         </div>
       </div>
 
-      ${topicProgressList.map(({ topic: t, qs, isMastered, avgPct, unlocked }) => {
+      ${ESSAY_TOPICS.map((t) => {
         const expanded = ui.essayExpandedId === t.id;
+        const isMastered = ep.masteredTopics.includes(t.id);
+        const topicPct = isMastered ? 100 : 0;
 
         return `
           <div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:${isMastered ? 'rgba(0,196,125,0.55)' : 'var(--outline)'};">
@@ -1961,29 +1942,24 @@
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                   <span class="pill" style="background:var(--primary-container);color:var(--primary);font-size:11px;">${escapeHtml(t.chapter)}</span>
-                  <span class="pill" style="background:${unlocked ? 'rgba(0,196,125,0.16)' : 'rgba(217,139,0,0.16)'};color:${unlocked ? 'var(--emerald-dark)' : 'var(--gold-dark)'};font-size:11px;">
-                    ${unlocked ? `Đã mở đáp án (${qs.correctCount}/${qs.total})` : `Cần ≥50% (${qs.correctCount}/${qs.total})`}
-                  </span>
+                  ${isMastered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-size:11px;">Đã thuộc</span>` : ''}
                 </div>
                 <div class="h-title" style="font-size:15.5px;line-height:1.4;">${escapeHtml(t.title)}</div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                 ${renderMasteryRingSvg(
-                  avgPct / 100,
+                  topicPct / 100,
                   48,
                   5,
-                  avgPct >= 100 ? 'var(--emerald)' : unlocked ? 'var(--primary)' : 'var(--gold)',
-                  `<span class="mono" style="font-size:11px;font-weight:800;">${avgPct}%</span>`
+                  isMastered ? 'var(--emerald)' : 'var(--primary)',
+                  `<span class="mono" style="font-size:11px;font-weight:800;">${topicPct}%</span>`
                 )}
                 <span class="pill" style="background:var(--surface-variant);color:var(--on-surface-muted);">${expanded ? '▲' : '▼'}</span>
               </div>
             </div>
 
-            ${expanded && unlocked ? `
+            ${expanded ? `
               <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;display:flex;flex-direction:column;gap:12px;">
-                <div style="padding:10px 12px;border-radius:12px;background:rgba(0,196,125,0.14);border:1.5px solid var(--emerald);color:var(--emerald-dark);font-weight:700;font-size:13px;">
-                  Đã đạt ${qs.pct}% (≥ 50%) — Đáp án tự luận đã được mở khóa!
-                </div>
                 ${t.sections.map((sec) => `
                   <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
                     <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
@@ -1993,14 +1969,9 @@
                 <div style="font-size:12px;font-style:italic;color:var(--on-surface-muted);text-align:right;">
                   Đáp án mang tính tham khảo.
                 </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="flex:1;">
-                    ${isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc câu này'}
-                  </button>
-                  <button class="btn btn-outline essay-review-quiz-btn" data-topic-id="${t.id}" style="flex:1;">
-                    Xem lại các câu hỏi vừa đã trả lời
-                  </button>
-                </div>
+                <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="width:100%;">
+                  ${isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc câu này'}
+                </button>
               </div>
             ` : ''}
           </div>
@@ -3079,7 +3050,7 @@
           <div style="border-top:1px solid rgba(185,166,219,0.28);padding-top:12px;">
             <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Thời lượng học tối thiểu mỗi ngày</div>
             <div class="goal-minutes-row">
-              ${[30, 60, 90].map((m) => `
+              ${[60, 90, 120].map((m) => `
                 <button class="goal-minute-btn ${goal.dailyTargetMinutes === m ? 'selected' : ''}" data-minutes="${m}">
                   ${m} phút
                 </button>
@@ -4009,37 +3980,8 @@
     document.querySelectorAll('.essay-topic-header').forEach((hdr) => {
       hdr.addEventListener('click', () => {
         const id = Number(hdr.dataset.topicId);
-        const qs = getTopicQuizStats(id, store.essayProgress);
-        if (qs.pct < 50) {
-          const topic = ESSAY_TOPICS.find((t) => t.id === id);
-          openModal(`
-            <h3 class="h-title" style="font-size:19px;color:var(--primary);">Mở khóa Đáp án Tự luận</h3>
-            <div style="font-weight:700;font-size:14px;line-height:1.45;">${escapeHtml(topic?.title || `Câu ${id}`)}</div>
-            <p style="margin:0;font-size:13.5px;color:var(--on-surface-muted);line-height:1.5;">
-              Bạn phải trả lời đúng tối thiểu <strong>50%</strong> (${Math.ceil(qs.total / 2)}/${qs.total} câu) ở các dạng câu hỏi ôn tập thì mới mở khóa được câu trả lời tự luận hoàn chỉnh!
-            </p>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-              <button class="btn btn-outline" id="m-ea-cancel">Hủy</button>
-              <button class="btn btn-primary" id="m-ea-start">Bắt đầu trả lời mở khóa</button>
-            </div>
-          `, () => {
-            document.getElementById('m-ea-cancel').onclick = closeModal;
-            document.getElementById('m-ea-start').onclick = () => {
-              closeModal();
-              startEssayUnlockArena(id);
-            };
-          });
-          return;
-        }
         ui.essayExpandedId = ui.essayExpandedId === id ? null : id;
         render();
-      });
-    });
-
-    document.querySelectorAll('.essay-review-quiz-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = Number(btn.dataset.topicId);
-        startEssayUnlockArena(id, true);
       });
     });
 
@@ -4622,14 +4564,19 @@
       `, () => {
         document.getElementById('m-reset-cancel').onclick = closeModal;
         document.getElementById('m-reset-ok').onclick = () => {
-          store.progressMap = {};
-          store.sessions = [];
-          store.gamification = { totalXp: 0, bestStreakAllTime: 0, dailyStreak: 0, lastPracticeEpochDay: -1 };
-          store.studyTime = { totalStudySeconds: 0, todayStudySeconds: 0, lastStudyDateKey: currentLocalDateKey() };
+          localStorage.removeItem(STORAGE_KEY);
+          store = defaultStore();
+          ui.route = 'home';
+          ui.essayMode = 'outline';
+          ui.essayExpandedId = 1;
+          ui.essayFlashIdx = 0;
+          ui.essayFlashFlipped = false;
+          ui.essayArena = null;
+          ui.arena = null;
           saveStore();
           closeModal();
           render();
-          showToast('Đã đặt lại toàn bộ tiến độ');
+          showToast('Đã đặt lại toàn bộ về ban đầu');
         };
       });
     });
