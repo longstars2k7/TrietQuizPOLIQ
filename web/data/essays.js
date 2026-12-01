@@ -899,5 +899,57 @@ window.TRIET_ESSAY_QUIZ = [
     answers: ['lạc hậu', 'vượt trước', 'tính kế thừa', 'tác động'],
     wordBank: ['lạc hậu', 'vượt trước', 'tính kế thừa', 'tác động', 'tách rời'],
     explanation: 'Đây là 5 biểu hiện tính độc lập tương đối của ý thức xã hội.'
+  },
+  {
+    id: 108, topicId: 1, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Xã hội càng phát triển thì vai trò của ý thức càng to lớn, nhất là trong thời đại thông tin, kinh tế tri thức và cách mạng khoa học công nghệ hiện đại."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Đây là luận điểm thứ tư trong phần phân tích vai trò tác động trở lại của ý thức đối với vật chất.'
+  },
+  {
+    id: 208, topicId: 2, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Khi vận dụng Nguyên tắc toàn diện để đánh giá một vấn đề học tập hoặc xã hội, điều nào sau đây là đúng?',
+    options: ['Chỉ xem xét một kết quả tức thời rồi kết luận', 'Đặt đối tượng trong chỉnh thể thống nhất các mối liên hệ và rút ra mối liên hệ bản chất, tất yếu', 'Coi mọi mối liên hệ có vai trò ngang nhau hoàn toàn', 'Tách rời đối tượng khỏi môi trường xung quanh'],
+    correctIndex: 1,
+    explanation: 'Nguyên tắc toàn diện yêu cầu xem xét chỉnh thể thống nhất và rút ra các mặt, mối liên hệ tất yếu, bản chất.'
+  },
+  {
+    id: 308, topicId: 3, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Ví dụ nước ở áp suất chuẩn từ 0°C đến 100°C là Độ; tại 0°C và 100°C là Điểm nút; sự chuyển thể lỏng–rắn hoặc lỏng–hơi là Bước nhảy."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Đây là ví dụ kinh điển minh họa Độ, Điểm nút và Bước nhảy trong Quy luật Lượng – Chất.'
+  },
+  {
+    id: 408, topicId: 4, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Trong các vai trò của thực tiễn đối với nhận thức, vì sao nói thực tiễn là tiêu chuẩn của chân lý?',
+    options: ['Vì thực tiễn là hoạt động tinh thần thuần túy', 'Vì chỉ có đối chiếu tri thức với thực tiễn mới kiểm nghiệm được tính đúng/sai của nhận thức', 'Vì mọi tri thức đều đúng nếu có nhiều người tin', 'Vì lý luận tự nó chứng minh được tính đúng đắn'],
+    correctIndex: 1,
+    explanation: 'Chỉ có đem tri thức đối chiếu với thực tiễn mới kiểm nghiệm được chân lý (vừa mang tính tuyệt đối vừa mang tính tương đối).'
+  },
+  {
+    id: 508, topicId: 5, type: 'multiple_choice', typeLabel: 'Trắc nghiệm',
+    prompt: 'Liên hệ công cuộc Đổi mới ở Việt Nam theo quy luật CSHT – KTTT là gì?',
+    options: ['Chỉ đổi mới chính trị, giữ nguyên kinh tế bao cấp', 'Phát triển kinh tế nhiều thành phần định hướng XHCN đồng thời đổi mới hệ thống chính trị, xây dựng Nhà nước pháp quyền XHCN', 'Chỉ phát triển kinh tế, không cần đổi mới quản lý nhà nước', 'Tách rời hoàn toàn kinh tế khỏi chính trị'],
+    correctIndex: 1,
+    explanation: 'Phát triển kinh tế (CSHT) đi đôi với đổi mới hệ thống chính trị và Nhà nước pháp quyền XHCN (KTTT).'
+  },
+  {
+    id: 608, topicId: 6, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Đặc trưng văn hóa, tâm lý và tính cách của dân tộc là yếu tố bền vững và có thể được tách thành câu hỏi riêng khi thi."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Đặc trưng văn hóa là nét bền vững tạo nên bản sắc dân tộc và thường được nhấn mạnh trong đề cương ôn tập.'
+  },
+  {
+    id: 708, topicId: 7, type: 'true_false', typeLabel: 'Đúng / Sai',
+    prompt: 'Đúng hay Sai: "Nhà nước pháp quyền XHCN Việt Nam mang bản chất của Nhân dân, do Nhân dân, vì Nhân dân và đặt dưới sự lãnh đạo của Đảng Cộng sản Việt Nam."',
+    correctBool: true,
+    explanation: 'ĐÚNG. Đây là nội dung cốt lõi trong phần liên hệ theo Văn kiện Đại hội XII, XIII và XIV.'
+  },
+  {
+    id: 808, topicId: 8, type: 'multiple_response', typeLabel: 'Nhiều phương án',
+    prompt: 'Chọn 3 nguyên nhân cơ bản khiến Ý thức xã hội thường lạc hậu hơn Tồn tại xã hội:',
+    options: ['YTXH chỉ biến đổi sau khi TTXH đã biến đổi', 'Sức mạnh của thói quen, tập quán, truyền thống', 'Tính bảo thủ gắn với lợi ích của các tập đoàn, giai cấp lỗi thời', 'Vì YTXH không bao giờ chịu ảnh hưởng của TTXH'],
+    correctIndices: [0, 1, 2],
+    explanation: '3 nguyên nhân cơ bản: tính phản ánh đi sau TTXH, sức mạnh của thói quen/truyền thống, và lợi ích bảo thủ của giai cấp cũ.'
   }
 ];
