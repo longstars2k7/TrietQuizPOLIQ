@@ -1202,21 +1202,56 @@
     }
   }
 
+  function isEssayExamLocked() {
+    const ea = ui.essayArena;
+    return ui.route === 'essayArena' && ea && !ea.isFinished;
+  }
+
+  function triggerEssayExamViolation(reason) {
+    const ea = ui.essayArena;
+    if (!isEssayExamLocked() || ea.isExamViolationActive) return;
+    clearEssayAutoNextTimer();
+    ea.examLeaveCount += 1;
+    ea.isExamViolationActive = true;
+    sound.playSfx('alert', true);
+
+    if (ea.examLeaveCount === 1) {
+      ea.examLeaveWarningMessage = `Cảnh báo lần 1/3: Phát hiện bạn vừa rời màn hình làm bài (${reason}). Chuyển tab, thu nhỏ cửa sổ hoặc mở đa nhiệm đều bị tính là vi phạm. Quá 2 lần sẽ phát âm thanh cảnh báo, đến lần thứ 3 bài làm sẽ dừng ngay lập tức!`;
+      render();
+    } else if (ea.examLeaveCount === 2) {
+      ea.examLeaveWarningMessage = `CẢNH BÁO LẦN 2/3! Bạn đã vi phạm rời màn hình 2 lần (${reason}). Nếu tiếp tục rời màn hình lần thứ 3, bài làm sẽ dừng ngay lập tức và chốt kết quả!`;
+      render();
+    } else {
+      const answeredIds = new Set(ea.records.map((r) => r.question.id));
+      const remaining = ea.questions
+        .filter((q) => !answeredIds.has(q.id))
+        .map((q) => ({ question: q, userAnswer: null, isCorrect: false, timeSpentSeconds: 0 }));
+      ea.records = [...ea.records, ...remaining];
+      ea.terminatedByLeavingApp = true;
+      ea.examLeaveWarningMessage = null;
+      finishEssayArena();
+    }
+  }
+
   document.addEventListener('visibilitychange', () => {
     sound.updateBgm();
     if (document.hidden && isExamLocked()) {
       triggerExamViolation('chuyển tab / ẩn trình duyệt');
+    } else if (document.hidden && isEssayExamLocked()) {
+      triggerEssayExamViolation('chuyển tab / ẩn trình duyệt');
     }
   });
 
   window.addEventListener('blur', () => {
     if (isExamLocked()) {
       triggerExamViolation('rời khỏi cửa sổ kiểm tra');
+    } else if (isEssayExamLocked()) {
+      triggerEssayExamViolation('rời khỏi cửa sổ làm bài');
     }
   });
 
   window.addEventListener('beforeunload', (e) => {
-    if (isExamLocked()) {
+    if (isExamLocked() || isEssayExamLocked()) {
       e.preventDefault();
       e.returnValue = '';
     }
@@ -2147,7 +2182,11 @@
       questionStartedAt: Date.now(),
       sessionDurationSeconds: 0,
       autoNextSeconds: 0,
-      summaryFilter: 'ALL'
+      summaryFilter: 'ALL',
+      examLeaveCount: 0,
+      isExamViolationActive: false,
+      examLeaveWarningMessage: null,
+      terminatedByLeavingApp: false
     };
     ui.route = 'essayArena';
     sound.updateBgm();
@@ -2394,8 +2433,8 @@
           <canvas id="fireworks-canvas" class="fireworks-canvas"></canvas>
           <div class="arena-inner" style="padding-top:20px;">
             <div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-              <span class="pill" style="background:${unlocked ? 'rgba(0,196,125,0.16)' : 'rgba(217,139,0,0.16)'};color:${unlocked ? 'var(--emerald-dark)' : 'var(--gold-dark)'};">
-                ${unlocked ? `Đã đạt ${accPct}% (≥ 50%) — Đáp án tự luận đã được mở khóa!` : `Chưa đủ 50% (${accPct}%) để mở khóa`}
+              <span class="pill" style="background:${ea.terminatedByLeavingApp ? 'rgba(225,45,72,0.14)' : unlocked ? 'rgba(0,196,125,0.16)' : 'rgba(217,139,0,0.16)'};color:${ea.terminatedByLeavingApp ? 'var(--wrong)' : unlocked ? 'var(--emerald-dark)' : 'var(--gold-dark)'};">
+                ${ea.terminatedByLeavingApp ? 'Dừng bài do rời màn hình 3 lần' : unlocked ? `Đã đạt ${accPct}% (≥ 50%) — Đáp án tự luận đã được mở khóa!` : `Chưa đủ 50% (${accPct}%) để mở khóa`}
               </span>
               <h2 class="h-display" style="font-size:21px;color:var(--primary);line-height:1.35;">${escapeHtml(ea.topicTitle)}</h2>
 
@@ -2468,6 +2507,11 @@
             </div>
           </div>
 
+          <div class="arena-status-banner exam-lock">
+            <span style="display:inline-flex;align-items:center;gap:6px;">${svgIcon('lock', 15)} Chống gian lận • Không rời màn hình</span>
+            <span class="mono">Thoát: ${ea.examLeaveCount || 0}/3</span>
+          </div>
+
           <div class="progress-track" style="height:8px;">
             <div class="progress-fill" style="width:${progressPct}%;background:var(--primary);"></div>
           </div>
@@ -2505,6 +2549,16 @@
             ` : ''}
           </div>
         </div>
+
+        ${ea.examLeaveWarningMessage ? `
+          <div class="modal-backdrop">
+            <div class="modal-card">
+              <div class="h-title" style="font-size:19px;color:var(--wrong);">Cảnh báo rời màn hình</div>
+              <p style="margin:0;font-size:14px;line-height:1.5;">${escapeHtml(ea.examLeaveWarningMessage)}</p>
+              <button class="btn btn-crimson" id="btn-ea-dismiss-warn" style="width:100%;">Tôi đã hiểu, tiếp tục làm bài</button>
+            </div>
+          </div>
+        ` : ''}
       </div>
     `;
   }
@@ -4063,6 +4117,12 @@
       render();
     });
 
+    document.getElementById('btn-ea-dismiss-warn')?.addEventListener('click', () => {
+      ea.examLeaveWarningMessage = null;
+      ea.isExamViolationActive = false;
+      render();
+    });
+
     bindEssayQuestionControls();
   }
 
@@ -4368,6 +4428,12 @@
       ui.route = 'essay';
       ui.essayMode = 'outline';
       sound.updateBgm();
+      render();
+    });
+
+    document.getElementById('btn-ea-dismiss-warn')?.addEventListener('click', () => {
+      ea.examLeaveWarningMessage = null;
+      ea.isExamViolationActive = false;
       render();
     });
 
