@@ -238,7 +238,7 @@
     splashDone: false,
     route: 'home', // 'home' | 'essay' | 'stats' | 'settings' | 'arena'
     essayMode: 'outline', // 'outline' | 'flashcard' | 'cloze' | 'practice'
-    essayExpandedId: 1,
+    essayExpandedId: null,
     essayFlashTopicId: 0,
     essayFlashIdx: 0,
     essayFlashFlipped: false,
@@ -1908,6 +1908,15 @@
     `;
   }
 
+  function formatEssayBulletHtml(bullet) {
+    const raw = String(bullet || '');
+    const m = raw.match(/^((?:[a-f]\.|•|\d+\.)\s*[^:]{2,80}:)(.*)$/);
+    if (m) {
+      return `<strong>${escapeHtml(m[1])}</strong>${escapeHtml(m[2])}`;
+    }
+    return escapeHtml(raw);
+  }
+
   function renderEssayOutlineMode(ep) {
     const masteredCount = ep.masteredTopics.length;
     const totalTopics = ESSAY_TOPICS.length;
@@ -1926,7 +1935,7 @@
         <div style="flex:1;min-width:0;">
           <div class="h-title" style="font-size:16px;">Tiến độ hoàn thành</div>
           <div style="font-size:12.5px;color:var(--on-surface-muted);margin-top:4px;line-height:1.45;">
-            Đã thuộc <strong>${masteredCount}/${totalTopics}</strong> câu tự luận trọng tâm (${overallPct}%)
+            Đã hoàn thành <strong>${masteredCount}/${totalTopics}</strong> câu tự luận trọng tâm (${overallPct}%)
           </div>
         </div>
       </div>
@@ -1942,7 +1951,7 @@
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                   <span class="pill" style="background:var(--primary-container);color:var(--primary);font-size:11px;">${escapeHtml(t.chapter)}</span>
-                  ${isMastered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-size:11px;">Đã thuộc</span>` : ''}
+                  ${isMastered ? `<span class="pill" style="background:rgba(0,196,125,0.16);color:var(--emerald-dark);font-size:11px;">Đã hoàn thành</span>` : ''}
                 </div>
                 <div class="h-title" style="font-size:15.5px;line-height:1.4;">${escapeHtml(t.title)}</div>
               </div>
@@ -1963,14 +1972,11 @@
                 ${t.sections.map((sec) => `
                   <div style="padding:10px 12px;border-radius:12px;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;">
                     <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${escapeHtml(sec.heading)}</div>
-                    ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${escapeHtml(b)}</div>`).join('')}
+                    ${sec.bullets.map((b) => `<div style="font-size:13px;line-height:1.55;">${formatEssayBulletHtml(b)}</div>`).join('')}
                   </div>
                 `).join('')}
-                <div style="font-size:12px;font-style:italic;color:var(--on-surface-muted);text-align:right;">
-                  Đáp án mang tính tham khảo.
-                </div>
                 <button class="btn ${isMastered ? 'btn-outline' : 'btn-primary'} essay-toggle-master-btn" data-topic-id="${t.id}" style="width:100%;">
-                  ${isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc câu này'}
+                  ${isMastered ? 'Bỏ đánh dấu đã hoàn thành' : 'Đánh dấu đã hoàn thành câu này'}
                 </button>
               </div>
             ` : ''}
@@ -2551,9 +2557,31 @@
       </div>
 
       ${card ? `
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-          <span class="mono" style="font-weight:700;color:var(--primary);">Thẻ ${safeIdx + 1}/${cards.length} (Câu ${card.topicId})</span>
-          <span class="mono" style="font-weight:700;color:var(--emerald-dark);">Đã nhớ: ${ep.rememberedCards.length}/${ESSAY_FLASHCARDS.length}</span>
+        <div class="card" style="display:flex;align-items:center;gap:14px;">
+          ${(() => {
+            const remCount = ep.rememberedCards.length;
+            const totalFc = ESSAY_FLASHCARDS.length;
+            const remPct = totalFc > 0 ? Math.round((remCount * 100) / totalFc) : 0;
+            const cardPct = cards.length > 0 ? Math.round(((safeIdx + 1) * 100) / cards.length) : 0;
+            return `
+              ${renderMasteryRingSvg(
+                remPct / 100,
+                64,
+                7,
+                remPct >= 75 ? 'var(--emerald)' : remPct > 0 ? 'var(--primary)' : 'var(--gold)',
+                `<span class="mono" style="font-size:14px;font-weight:800;">${remPct}%</span>`
+              )}
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+                  <span style="font-weight:700;color:var(--emerald-dark);">Đã nhớ: <span class="mono">${remCount}/${totalFc}</span> thẻ</span>
+                  <span class="mono" style="font-weight:700;color:var(--primary);">Thẻ ${safeIdx + 1}/${cards.length} (Câu ${card.topicId})</span>
+                </div>
+                <div class="progress-track" style="height:8px;">
+                  <div class="progress-fill" style="width:${cardPct}%;background:var(--primary);"></div>
+                </div>
+              </div>
+            `;
+          })()}
         </div>
 
         <div class="essay-flashcard ${ui.essayFlashFlipped ? 'flipped' : ''}" id="essay-flashcard-box" key="${card.id}-${ui.essayFlashFlipped ? 'b' : 'f'}">
@@ -3396,7 +3424,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:12px;">
           <div>
             <div style="font-weight:700;font-size:15px;">
-              Bộ đề <span style="color:var(--title-red);font-weight:800;">Triết học Mác - Lênin</span> (2026–2027)
+              Hỗ trợ ôn luyện thi cuối kì học phần <span style="color:var(--title-red);font-weight:800;">Triết học Mác - Lênin</span> cho sinh viên trường Đại học Hạ Long
             </div>
             <div style="font-size:12.5px;color:var(--on-surface-muted);margin-top:3px;">
               Bao gồm đủ 300 câu hỏi trắc nghiệm có giải thích chi tiết và hoạt động hoàn toàn trên trình duyệt.
@@ -3412,7 +3440,7 @@
 
         <!-- Footer -->
         <div class="card" style="text-align:center;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.6.0</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.7.0</div>
           <div style="font-size:12.5px;font-weight:600;">Ứng dụng nội bộ được phát triển bởi:</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--on-surface-muted);">
             <span>Phiên bản Android:</span>
@@ -4568,7 +4596,7 @@
           store = defaultStore();
           ui.route = 'home';
           ui.essayMode = 'outline';
-          ui.essayExpandedId = 1;
+          ui.essayExpandedId = null;
           ui.essayFlashIdx = 0;
           ui.essayFlashFlipped = false;
           ui.essayArena = null;
