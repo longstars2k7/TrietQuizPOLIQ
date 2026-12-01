@@ -97,9 +97,6 @@
     'Bộ môn Kinh tế - Luật'
   ];
 
-  const APP_RELEASE_URL = 'https://github.com/vudatz/UHLApp/releases/tag/trietquiz-v2.5.1';
-  const APK_DOWNLOAD_URL = 'https://github.com/vudatz/UHLApp/releases/download/trietquiz-v2.5.1/com.aistudio.trietquiz.vkmpqr-6.apk';
-  const IPA_DOWNLOAD_URL = 'https://github.com/vudatz/UHLApp/releases/download/trietquiz-v2.5.1/TrietQuiz-v2.5.1-unsigned.ipa';
   const PHP_SYNC_API_URL = 'https://atusss.id.vn/triet2/api.php';
 
   // =========================================================================
@@ -114,8 +111,8 @@
     return {
       profile: {
         fullName: '',
-        faculty: 'Khoa Công nghệ thông tin',
-        className: 'DH11TT03A',
+        faculty: '',
+        className: '',
         avatarDataUrl: '',
         isOnboarded: false
       },
@@ -172,15 +169,12 @@
         mergedStudyTime.lastStudyDateKey = todayKey;
       }
       const parsedProfile = parsed.profile || {};
-      const normalizedFaculty = parsedProfile.faculty === 'Công nghệ thông tin'
-        ? 'Khoa Công nghệ thông tin'
-        : (parsedProfile.faculty || base.profile.faculty);
       return {
         profile: {
           ...base.profile,
           ...parsedProfile,
-          faculty: normalizedFaculty,
-          className: parsedProfile.className || base.profile.className
+          faculty: parsedProfile.faculty || '',
+          className: parsedProfile.className || ''
         },
         settings: { ...base.settings, ...(parsed.settings || {}), shuffleQuestions: true, shuffleOptions: true },
         progressMap: parsed.progressMap || {},
@@ -1237,16 +1231,14 @@
 
             <div class="field-group">
               <label class="field-label" for="ob-faculty">Khoa / Bộ môn *</label>
-              <select id="ob-faculty" class="input-box">
-                ${FACULTY_OPTIONS.map((fac) => `
-                  <option value="${escapeHtml(fac)}" ${fac === p.faculty ? 'selected' : ''}>${escapeHtml(fac)}</option>
-                `).join('')}
-              </select>
+              <input id="ob-faculty" class="input-box" type="text" placeholder="VD: Khoa Công nghệ thông tin" value="${escapeHtml(p.faculty)}" />
+              <div class="field-error-text" id="ob-faculty-err" style="display:none;">Vui lòng nhập Khoa / Bộ môn của bạn</div>
             </div>
 
             <div class="field-group">
-              <label class="field-label" for="ob-class">Lớp</label>
+              <label class="field-label" for="ob-class">Lớp *</label>
               <input id="ob-class" class="input-box" type="text" placeholder="VD: DH11TT03A" value="${escapeHtml(p.className)}" />
+              <div class="field-error-text" id="ob-class-err" style="display:none;">Vui lòng nhập lớp của bạn</div>
             </div>
 
             <button type="submit" class="btn btn-crimson" style="width:100%;height:52px;font-size:15px;">
@@ -1487,131 +1479,6 @@
   }
 
   // =========================================================================
-  // RENDERER: QUESTION BANK (NGÂN HÀNG 300 CÂU - NO AI CHAT)
-  // =========================================================================
-  function getFilteredBankItems() {
-    let items = ALL_QUESTIONS.map((q) => ({ question: q, progress: store.progressMap[q.id] || null }));
-    if (ui.bankTopicId !== 0) {
-      items = items.filter((it) => it.question.topic === ui.bankTopicId);
-    }
-
-    const counts = {
-      ALL: items.length,
-      UNSEEN: items.filter((it) => !it.progress || it.progress.attempts === 0).length,
-      WRONG: items.filter((it) => it.progress && it.progress.wrongCount > 0 && !it.progress.isMastered).length,
-      MASTERED: items.filter((it) => it.progress?.isMastered).length,
-      BOOKMARKED: items.filter((it) => it.progress?.isBookmarked).length
-    };
-
-    if (ui.bankFilter === 'UNSEEN') items = items.filter((it) => !it.progress || it.progress.attempts === 0);
-    else if (ui.bankFilter === 'WRONG') items = items.filter((it) => it.progress && it.progress.wrongCount > 0 && !it.progress.isMastered);
-    else if (ui.bankFilter === 'MASTERED') items = items.filter((it) => it.progress?.isMastered);
-    else if (ui.bankFilter === 'BOOKMARKED') items = items.filter((it) => it.progress?.isBookmarked);
-
-    const qStr = ui.bankSearch.trim().toLowerCase();
-    if (qStr) {
-      items = items.filter(({ question: q }) =>
-        `câu ${q.id}`.includes(qStr) ||
-        String(q.id) === qStr ||
-        q.question.toLowerCase().includes(qStr) ||
-        q.options.some((o) => o.toLowerCase().includes(qStr)) ||
-        q.explanation.toLowerCase().includes(qStr)
-      );
-    }
-    return { items, counts };
-  }
-
-  function renderBank() {
-    const { items, counts } = getFilteredBankItems();
-    const labels = ['A', 'B', 'C', 'D'];
-
-    return `
-      <div class="page-container">
-        <div class="section-header-row">
-          <h2 class="h-title" style="font-size:24px;">Ngân hàng 300 câu</h2>
-          <span class="pill" style="background:var(--primary-container);color:var(--on-primary-container);">
-            ${items.length} kết quả
-          </span>
-        </div>
-
-        <input id="bank-search-input" class="input-box" type="search" placeholder="Tìm câu hỏi, từ khóa (VD: Lênin, vật chất, bước nhảy...)" value="${escapeHtml(ui.bankSearch)}" />
-
-        <div class="chips-scroll">
-          ${PHILOSOPHY_TOPICS.map((t) => `
-            <button class="chip bank-topic-chip ${ui.bankTopicId === t.id ? 'selected' : ''}" data-topic="${t.id}">
-              ${escapeHtml(t.shortTitle)}
-            </button>
-          `).join('')}
-        </div>
-
-        <div class="chips-scroll">
-          ${BANK_FILTERS.map((f) => `
-            <button class="chip bank-filter-chip ${ui.bankFilter === f.id ? 'selected' : ''}" data-filter="${f.id}">
-              ${escapeHtml(f.label)} (${counts[f.id] || 0})
-            </button>
-          `).join('')}
-        </div>
-
-        ${items.length === 0 ? `
-          <div class="card" style="text-align:center;padding:36px 20px;">
-            <div class="h-title" style="font-size:17px;">Không tìm thấy câu hỏi phù hợp</div>
-            <div style="font-size:13px;color:var(--on-surface-muted);margin-top:6px;">
-              Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm khác.
-            </div>
-          </div>
-        ` : items.map(({ question: q, progress }) => {
-          const expanded = ui.bankExpandedId === q.id;
-          const isBookmarked = progress?.isBookmarked === true;
-          const unitTitle = unitForQuestion(q).title;
-          const statusColor = progress?.isMastered
-            ? 'var(--emerald-dark)'
-            : progress && progress.wrongCount > 0
-              ? 'var(--wrong)'
-              : 'var(--on-surface-muted)';
-          const statusLabel = progress?.isMastered
-            ? 'Đã thuộc'
-            : progress && progress.wrongCount > 0
-              ? `Sai ${progress.wrongCount} lần`
-              : 'Chưa làm';
-
-          return `
-            <div class="card bank-q-card" data-qid="${q.id}" style="cursor:pointer;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span class="pill mono" style="background:rgba(74,44,155,0.14);color:var(--indigo-mid);">Câu ${q.id}</span>
-                <span class="pill" style="background:rgba(128,128,128,0.12);color:${statusColor};">${statusLabel}</span>
-                <div style="flex:1;"></div>
-                <button class="icon-btn bank-bookmark-btn" data-qid="${q.id}" title="${isBookmarked ? 'Bỏ lưu' : 'Lưu câu hỏi'}" style="width:42px;height:42px;background:transparent;color:${isBookmarked ? 'var(--gold)' : 'var(--on-surface-muted)'};">
-                  ${svgIcon(isBookmarked ? 'bookmark' : 'bookmarkOutline', 21)}
-                </button>
-              </div>
-              <div style="font-size:11.5px;font-weight:700;color:var(--primary);margin:4px 0;">${escapeHtml(unitTitle)}</div>
-              <div style="font-size:15.5px;font-weight:600;line-height:1.45;">${escapeHtml(q.question)}</div>
-              ${expanded ? `
-                <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
-                  ${q.options.map((opt, idx) => {
-                    const isCorr = idx === q.correctIndex;
-                    return `
-                      <div style="padding:10px 12px;border-radius:12px;display:flex;align-items:center;gap:8px;background:${isCorr ? 'rgba(0,196,125,0.14)' : 'var(--surface-variant)'};border:${isCorr ? '1.5px solid var(--emerald)' : '1px solid transparent'};">
-                        <span class="mono" style="font-weight:700;color:${isCorr ? 'var(--emerald-dark)' : 'var(--on-surface-muted)'};">${labels[idx]}.</span>
-                        <span style="flex:1;font-size:14px;font-weight:${isCorr ? '700' : '400'};">${escapeHtml(opt)}</span>
-                        ${isCorr ? `<span style="color:var(--emerald-dark);display:inline-flex;">${svgIcon('check', 18)}</span>` : ''}
-                      </div>
-                    `;
-                  }).join('')}
-                  <div style="padding:12px;border-radius:12px;background:var(--primary-container);opacity:0.9;">
-                    <div style="font-weight:700;font-size:13px;color:var(--primary);margin-bottom:4px;">Giải thích chi tiết</div>
-                    <div style="font-size:13px;line-height:1.5;">${escapeHtml(q.explanation)}</div>
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-  }
-
-  // =========================================================================
   // RENDERER: STATS (TIẾN ĐỘ + MỤC TIÊU HỌC TẬP + BIỂU ĐỒ)
   // =========================================================================
   function renderStats(stats) {
@@ -1685,7 +1552,7 @@
               <div class="mode-icon-box" style="width:38px;height:38px;background:var(--primary-container);color:var(--primary);">${svgIcon('flag', 20)}</div>
               <div>
                 <div class="h-title" style="font-size:17px;">Mục tiêu học tập</div>
-                <div style="font-size:12px;color:var(--on-surface-muted);">Tính khi làm bài ôn luyện &amp; học Ngân hàng 300 câu</div>
+                <div style="font-size:12px;color:var(--on-surface-muted);">Tính khi làm bài trong các chế độ ôn luyện</div>
               </div>
             </div>
             <span class="pill" id="goal-status-badge" style="background:${goalDone ? 'rgba(0,196,125,0.15)' : 'var(--primary-container)'};color:${goalDone ? 'var(--emerald-dark)' : 'var(--primary)'};">
@@ -1775,7 +1642,7 @@
 
         <!-- Topic Breakdown -->
         <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-          <h3 class="h-title" style="font-size:17px;">Mức độ thành thạo theo chuyên đề</h3>
+          <h3 class="h-title" style="font-size:17px;">Mức độ thành thạo theo Chương</h3>
           ${stats.topicStats.map((stTopic) => {
             const pct = stTopic.totalCount > 0 ? Math.round((stTopic.masteredCount * 100) / stTopic.totalCount) : 0;
             const accent = stTopic.topic.id === 1 ? 'var(--opt-a)' : stTopic.topic.id === 2 ? 'var(--primary)' : 'var(--opt-b)';
@@ -1953,19 +1820,15 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="set-name">Họ và tên</label>
+            <label class="field-label" for="set-name">Họ và tên *</label>
             <input id="set-name" class="input-box" type="text" value="${escapeHtml(p.fullName)}" placeholder="VD: Nguyễn Văn A" />
           </div>
           <div class="field-group">
             <label class="field-label" for="set-faculty">Khoa / Bộ môn *</label>
-            <select id="set-faculty" class="input-box">
-              ${FACULTY_OPTIONS.map((fac) => `
-                <option value="${escapeHtml(fac)}" ${fac === p.faculty ? 'selected' : ''}>${escapeHtml(fac)}</option>
-              `).join('')}
-            </select>
+            <input id="set-faculty" class="input-box" type="text" value="${escapeHtml(p.faculty)}" placeholder="VD: Khoa Công nghệ thông tin" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="set-class">Lớp</label>
+            <label class="field-label" for="set-class">Lớp *</label>
             <input id="set-class" class="input-box" type="text" placeholder="VD: DH11TT03A" value="${escapeHtml(p.className)}" />
           </div>
           <button class="btn btn-primary" id="btn-save-profile" style="width:100%;">Lưu thông tin cá nhân</button>
@@ -2056,62 +1919,6 @@
           </div>
         </div>
 
-        <!-- Download APK / IPA & Installation Guide -->
-        <div class="card" style="display:flex;flex-direction:column;gap:12px;" id="mobile-download-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <div>
-              <div class="h-title" style="font-size:17px;color:var(--primary);">Tải App (APK / IPA) &amp; Hướng dẫn cài đặt</div>
-              <div style="font-size:12.5px;color:var(--on-surface-muted);margin-top:2px;">
-                Phiên bản chính thức <strong>v2.5.1</strong> phát hành trên GitHub Releases.
-              </div>
-            </div>
-            <a href="${APP_RELEASE_URL}" target="_blank" rel="noopener noreferrer" class="pill" style="background:var(--primary-container);color:var(--primary);text-decoration:none;">
-              GitHub Release ↗
-            </a>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
-            <a href="${APK_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" download class="btn btn-primary" style="text-decoration:none;text-align:center;">
-              Tải Android (.apk)
-            </a>
-            <a href="${IPA_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" download class="btn btn-crimson" style="text-decoration:none;text-align:center;">
-              Tải iOS (.ipa)
-            </a>
-          </div>
-
-          <div style="font-size:12px;color:var(--on-surface-muted);line-height:1.45;">
-            • Android: <span class="mono">com.aistudio.trietquiz.vkmpqr-6.apk</span> (25.6 MB)<br />
-            • iOS: <span class="mono">TrietQuiz-v2.5.1-unsigned.ipa</span> (4.1 MB)
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
-            <button class="chip install-guide-tab ${ui.installGuideTab === 'android' ? 'selected' : ''}" data-tab="android" style="justify-content:center;">
-              Hướng dẫn Android (APK)
-            </button>
-            <button class="chip install-guide-tab ${ui.installGuideTab === 'ios' ? 'selected' : ''}" data-tab="ios" style="justify-content:center;">
-              Hướng dẫn iOS (IPA)
-            </button>
-          </div>
-
-          ${ui.installGuideTab === 'android' ? `
-            <div style="padding:12px;border-radius:14px;background:var(--surface-variant);font-size:13px;line-height:1.55;">
-              <div style="font-weight:700;margin-bottom:4px;color:var(--primary);">Các bước cài đặt trên Android (.apk):</div>
-              1. Nhấn nút <strong>Tải Android (.apk)</strong> ở trên để tải tệp <span class="mono">com.aistudio.trietquiz.vkmpqr-6.apk</span>.<br />
-              2. Mở tệp vừa tải trong thông báo trình duyệt hoặc ứng dụng <strong>Tệp (Files)</strong>.<br />
-              3. Nếu được hỏi, bật <strong>Cho phép cài đặt từ nguồn này</strong> (Install unknown apps).<br />
-              4. Nhấn <strong>Cài đặt (Install)</strong> → chờ hoàn tất và mở <strong>Triết Quiz</strong>.
-            </div>
-          ` : `
-            <div style="padding:12px;border-radius:14px;background:var(--surface-variant);font-size:13px;line-height:1.55;">
-              <div style="font-weight:700;margin-bottom:4px;color:var(--title-red);">Các bước cài đặt trên iPhone / iPad (.ipa unsigned):</div>
-              1. Nhấn nút <strong>Tải iOS (.ipa)</strong> để tải <span class="mono">TrietQuiz-v2.5.1-unsigned.ipa</span>.<br />
-              2. Dùng công cụ ký &amp; cài IPA như <strong>Sideloadly</strong> (Windows/macOS), <strong>AltStore / SideStore</strong> (dùng Apple ID cá nhân), hoặc <strong>TrollStore</strong> (nếu thiết bị hỗ trợ).<br />
-              3. Sau khi cài, vào <strong>Cài đặt → Quyền riêng tư &amp; Bảo mật</strong> bật <strong>Chế độ nhà phát triển (Developer Mode)</strong> (iOS 16+).<br />
-              4. Vào <strong>Cài đặt → Cài đặt chung → Quản lý VPN &amp; Thiết bị</strong> → chọn tài khoản Apple ID và nhấn <strong>Tin cậy (Trust)</strong> để mở app.
-            </div>
-          `}
-        </div>
-
         <!-- Data & Reset -->
         <div class="card" style="display:flex;flex-direction:column;gap:12px;">
           <div>
@@ -2132,7 +1939,7 @@
 
         <!-- Footer -->
         <div class="card" style="text-align:center;background:var(--surface-variant);display:flex;flex-direction:column;gap:6px;align-items:center;">
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.5.1</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Phiên bản ứng dụng: 2.5.3</div>
           <div style="font-size:12.5px;font-weight:600;">Ứng dụng nội bộ được phát triển bởi:</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--on-surface-muted);">
             <span>Phiên bản Android:</span>
@@ -2423,7 +2230,6 @@
   // =========================================================================
   const NAV_ITEMS = [
     { id: 'home', label: 'Ôn luyện', icon: 'home' },
-    { id: 'bank', label: 'Ngân hàng', icon: 'bank' },
     { id: 'stats', label: 'Tiến độ', icon: 'stats' },
     { id: 'settings', label: 'Cài đặt', icon: 'settings' }
   ];
@@ -2452,7 +2258,6 @@
     const stats = computeStats();
     let pageHtml = '';
     if (ui.route === 'home') pageHtml = renderHome(stats);
-    else if (ui.route === 'bank') pageHtml = renderBank();
     else if (ui.route === 'stats') pageHtml = renderStats(stats);
     else if (ui.route === 'settings') pageHtml = renderSettings();
 
@@ -2481,7 +2286,6 @@
     });
 
     if (ui.route === 'home') bindHomeEvents(stats);
-    else if (ui.route === 'bank') bindBankEvents();
     else if (ui.route === 'stats') bindStatsEvents();
     else if (ui.route === 'settings') bindSettingsEvents();
   }
@@ -2492,14 +2296,44 @@
       e.preventDefault();
       const nameInput = document.getElementById('ob-name');
       const errEl = document.getElementById('ob-name-err');
+      const facultyInput = document.getElementById('ob-faculty');
+      const facultyErrEl = document.getElementById('ob-faculty-err');
+      const classInput = document.getElementById('ob-class');
+      const classErrEl = document.getElementById('ob-class-err');
+
       const val = (nameInput?.value || '').trim();
+      const facultyVal = (facultyInput?.value || '').trim();
+      const classVal = (classInput?.value || '').trim();
+
+      let hasError = false;
       if (!val) {
         nameInput?.classList.add('error');
         if (errEl) errEl.style.display = 'block';
-        return;
+        hasError = true;
+      } else {
+        nameInput?.classList.remove('error');
+        if (errEl) errEl.style.display = 'none';
       }
-      const facultyVal = (document.getElementById('ob-faculty')?.value || 'Khoa Công nghệ thông tin').trim();
-      const classVal = (document.getElementById('ob-class')?.value || '').trim() || 'DH11TT03A';
+
+      if (!facultyVal) {
+        facultyInput?.classList.add('error');
+        if (facultyErrEl) facultyErrEl.style.display = 'block';
+        hasError = true;
+      } else {
+        facultyInput?.classList.remove('error');
+        if (facultyErrEl) facultyErrEl.style.display = 'none';
+      }
+
+      if (!classVal) {
+        classInput?.classList.add('error');
+        if (classErrEl) classErrEl.style.display = 'block';
+        hasError = true;
+      } else {
+        classInput?.classList.remove('error');
+        if (classErrEl) classErrEl.style.display = 'none';
+      }
+
+      if (hasError) return;
       store.profile.fullName = val;
       store.profile.faculty = facultyVal;
       store.profile.className = classVal;
@@ -2563,17 +2397,11 @@
             Tuyệt vời! Hiện tại bạn chưa có câu trả lời sai nào cần thử lại. Hãy luyện tập trong Chế độ Thực hành nhé.
           </p>
           <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button class="btn btn-outline" id="m-nowrong-bank">Xem Ngân hàng</button>
+            <button class="btn btn-outline" id="m-nowrong-close">Đóng</button>
             <button class="btn btn-primary" id="m-nowrong-prac">Vào Thực hành</button>
           </div>
         `, () => {
-          document.getElementById('m-nowrong-bank').onclick = () => {
-            closeModal();
-            ui.bankTopicId = 0;
-            ui.bankFilter = 'WRONG';
-            ui.route = 'bank';
-            render();
-          };
+          document.getElementById('m-nowrong-close').onclick = closeModal;
           document.getElementById('m-nowrong-prac').onclick = () => {
             closeModal();
             startQuiz('PRACTICE');
@@ -2589,53 +2417,6 @@
       const unitId = Number(btn.dataset.unitId);
       const unit = CHAPTER_UNITS.find((u) => u.id === unitId);
       if (unit) btn.addEventListener('click', () => startQuiz('TOPIC_PRACTICE', unit.chapterId, 80, unit.id));
-    });
-  }
-
-  function bindBankEvents() {
-    const searchEl = document.getElementById('bank-search-input');
-    searchEl?.addEventListener('input', (e) => {
-      const pos = e.target.selectionStart;
-      ui.bankSearch = e.target.value;
-      render();
-      const el = document.getElementById('bank-search-input');
-      if (el) {
-        el.focus();
-        el.setSelectionRange(pos, pos);
-      }
-    });
-
-    document.querySelectorAll('.bank-topic-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ui.bankTopicId = Number(btn.dataset.topic);
-        render();
-      });
-    });
-
-    document.querySelectorAll('.bank-filter-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ui.bankFilter = btn.dataset.filter;
-        render();
-      });
-    });
-
-    document.querySelectorAll('.bank-bookmark-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const qId = Number(btn.dataset.qid);
-        const prev = store.progressMap[qId] || { attempts: 0, correctCount: 0, wrongCount: 0, isMastered: false, isBookmarked: false, lastAnsweredAt: 0, lastWasCorrect: false };
-        store.progressMap[qId] = { ...prev, isBookmarked: !prev.isBookmarked };
-        saveStore();
-        render();
-      });
-    });
-
-    document.querySelectorAll('.bank-q-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const qId = Number(card.dataset.qid);
-        ui.bankExpandedId = ui.bankExpandedId === qId ? null : qId;
-        render();
-      });
     });
   }
 
@@ -2741,12 +2522,12 @@
     document.getElementById('settings-avatar-btn')?.addEventListener('click', handleAvatarClick);
     document.getElementById('btn-save-profile')?.addEventListener('click', () => {
       const name = (document.getElementById('set-name')?.value || '').trim();
-      if (!name) {
-        showToast('Vui lòng nhập họ và tên');
+      const facultyVal = (document.getElementById('set-faculty')?.value || '').trim();
+      const classVal = (document.getElementById('set-class')?.value || '').trim();
+      if (!name || !facultyVal || !classVal) {
+        showToast('Vui lòng nhập đầy đủ Họ tên, Khoa/Bộ môn và Lớp');
         return;
       }
-      const facultyVal = (document.getElementById('set-faculty')?.value || 'Khoa Công nghệ thông tin').trim();
-      const classVal = (document.getElementById('set-class')?.value || '').trim() || 'DH11TT03A';
       store.profile.fullName = name;
       store.profile.faculty = facultyVal;
       store.profile.className = classVal;
@@ -2785,13 +2566,6 @@
       btn.addEventListener('click', () => {
         store.settings.themeMode = Number(btn.dataset.themeMode);
         saveStore();
-        render();
-      });
-    });
-
-    document.querySelectorAll('.install-guide-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ui.installGuideTab = btn.dataset.tab;
         render();
       });
     });
@@ -2955,7 +2729,6 @@
   let reminderTicks = 0;
   function isActivelyStudying() {
     if (!ui.splashDone || !store.profile.isOnboarded || document.hidden) return false;
-    if (ui.route === 'bank') return true;
     if (
       ui.route === 'arena' &&
       ui.arena &&
